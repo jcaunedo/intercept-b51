@@ -1,0 +1,21 @@
+# Netlify: builds the page and publishes dist/. `.npmrc` keeps dev dependencies (Vite, TypeScript) installed even when
+# the build environment sets NODE_ENV=production.
+[build]
+	command = "npm run build"
+	publish = "dist"
+
+[build.environment]
+	# Vite 8 needs Node 20.19+ or 22.12+.
+	NODE_VERSION = "22"
+
+# A demo, not a product: kept out of search results. Remove to let search engines index it.
+[[headers]]
+	for = "/*"
+	[headers.values]
+		X-Robots-Tag = "noindex"
+
+# Built assets have a content hash in their names, so they can be cached for good.
+[[headers]]
+	for = "/assets/*"
+	[headers.values]
+		Cache-Control = "public, max-age=31536000, immutable"

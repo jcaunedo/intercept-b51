@@ -1,0 +1,42 @@
+import * as React from "react";
+import { type PatientCensusCardProps } from "@/components/cards/patient-census-card";
+import type { AppHeaderUser } from "@/components/navigation/app-header";
+import { type PanelHospital } from "../shared/patient-panel";
+import type { PatientRecord } from "../patient-details/patient-details";
+import { type LevelOfCare, type PatientCensusStatus } from "./patient-status";
+type CensusHospital = PanelHospital;
+type CensusPatient = Omit<PatientCensusCardProps, "onOpen" | "href" | "alertRing" | "onMoreActions" | "className" | "children"> & {
+    id: string;
+    hospitalId: string;
+    mine?: boolean;
+    status?: PatientCensusStatus;
+    levelOfCare?: LevelOfCare;
+    statusAt?: string;
+    transferredTo?: string;
+    homeMonitoringProgram?: string;
+    admittedAt?: string;
+    scoreChange4h?: number;
+    arrivedAt?: string;
+    lastViewedAt?: string;
+    lastResolvedAt?: string;
+    unreadMessages?: number;
+};
+type DirectoryPatient = CensusPatient & {
+    onCareTeam?: boolean;
+    attending?: string;
+    encounterOngoing: boolean;
+    lastEncounterAt?: string;
+};
+type CensusUser = AppHeaderUser;
+type PatientsPanelProps = {
+    hospitals: CensusHospital[];
+    patients: CensusPatient[];
+    onOpenPatient?: (patientId: string) => void;
+    records?: PatientRecord[];
+    loading?: boolean;
+    loadError?: boolean;
+    onRetry?: () => void;
+    patientHref?: (patientId: string) => string;
+};
+declare function PatientsPanel({ hospitals, patients: patientsProp, onOpenPatient, records, loading, loadError, onRetry, patientHref, }: PatientsPanelProps): React.JSX.Element;
+export { PatientsPanel, type CensusHospital, type CensusPatient, type CensusUser, type DirectoryPatient, type PatientsPanelProps, };

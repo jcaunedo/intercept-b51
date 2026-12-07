@@ -1,0 +1,50 @@
+import * as React from "react";
+import { type AvatarFallbackProps } from "@/components/data-display/avatar";
+import { type ConsultMessage, type ConsultReplies } from "../alert-panel/consult-messages";
+import type { PatientRecord } from "../patient-details/patient-details";
+import type { CensusPatient } from "../patients/patients-panel";
+import type { PanelHospital } from "../shared/patient-panel";
+type MessageContact = {
+    name: string;
+    credential?: string;
+    role: string;
+    initials: string;
+    photo?: string;
+    tone?: AvatarFallbackProps["tone"];
+    presence?: "online" | "away" | "offline";
+};
+type MessageConversation = {
+    id: string;
+    with: MessageContact;
+    hospitalId: string;
+    hospital: string;
+    channel: string;
+    patient?: CensusPatient;
+    messages: ConsultMessage[];
+    unread?: number;
+    urgent?: boolean;
+    replies?: ConsultReplies;
+};
+type MessagesTab = "all" | "unread" | "urgent";
+type MessagesPanelProps = {
+    conversations: MessageConversation[];
+    hospitals: PanelHospital[];
+    defaultConversationId?: string;
+    defaultDetailsOpen?: boolean;
+    defaultTab?: MessagesTab;
+    onSendMessage?: (conversationId: string, text: string, patientId?: string) => void;
+    readIds?: ReadonlySet<string>;
+    onRead?: (conversationId: string) => void;
+    patients?: CensusPatient[];
+    onStartConversation?: (conversation: {
+        id: string;
+        with: MessageContact;
+        hospitalId: string;
+        patientId?: string;
+    }) => void;
+    newConversationReplies?: (contact: MessageContact, patient?: CensusPatient) => ConsultReplies | undefined;
+    patientRecords?: PatientRecord[];
+};
+declare const unreadMessageCount: (conversations: readonly MessageConversation[], readIds: ReadonlySet<string>) => number;
+declare function MessagesPanel({ conversations, hospitals, defaultConversationId, defaultDetailsOpen, defaultTab, onSendMessage, readIds, onRead, patients, onStartConversation, newConversationReplies, patientRecords, }: MessagesPanelProps): React.JSX.Element;
+export { MessagesPanel, unreadMessageCount, type MessageContact, type MessageConversation, type MessagesPanelProps, type MessagesTab, };

@@ -1,0 +1,1569 @@
+import * as React from "react";
+import {
+	BookOpenTextIcon,
+	BuildingIcon,
+	CalendarCheckIcon,
+	CalendarClockIcon,
+	CalendarIcon,
+	ChartColumnIcon,
+	CircleUserIcon,
+	ContactIcon,
+	ExternalLinkIcon,
+	FileTextIcon,
+	InboxIcon,
+	LifeBuoyIcon,
+	ListCheckIcon,
+	type LucideIcon,
+	MenuIcon,
+	MessageCircleMoreIcon,
+	RadarIcon,
+	SettingsIcon,
+	ShieldCheckIcon,
+	SparklesIcon,
+	SquareActivityIcon,
+	Undo2Icon,
+	UserSearchIcon,
+	UsersIcon,
+} from "lucide-react";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
+
+import { CalendarSolidIcon } from "@/components/icons/calendar-solid-icon";
+import { ChartColumnSolidIcon } from "@/components/icons/chart-column-solid-icon";
+import { CircleUserSolidIcon } from "@/components/icons/circle-user-solid-icon";
+import { InboxSolidIcon } from "@/components/icons/inbox-solid-icon";
+import { MessageCircleMoreSolidIcon } from "@/components/icons/message-circle-more-solid-icon";
+import { SparklesSolidIcon } from "@/components/icons/sparkles-solid-icon";
+import { SquareActivitySolidIcon } from "@/components/icons/square-activity-solid-icon";
+import { EmptyState } from "@/components/feedback/empty-state";
+import { muteToasts, Toaster } from "@/components/feedback/sonner";
+import {
+	AppHeader,
+	type AppHeaderPatientProps,
+	type AppHeaderPerson,
+	type AppHeaderUser,
+} from "@/components/navigation/app-header";
+import type { AccountMenuProps, AccountMenuShift, AccountMenuStatus } from "@/components/navigation/account-menu";
+import { Sidebar, type SidebarAlert, type SidebarNavItem } from "@/components/navigation/sidebar";
+import type { CareTeamPanelGroup } from "@/components/overlays/care-team-panel";
+import { TagsPopoverActionsProvider } from "@/components/overlays/tags-popover";
+import {
+	DropdownMenuCheckboxItem,
+	DropdownMenuGroup,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+} from "@/components/overlays/dropdown-menu";
+import { Typography } from "@/components/typography/typography";
+import { useCurrentMinute } from "@/lib/hooks/use-current-minute";
+import {
+	enterTransition,
+	exitTransition,
+	fadeVariants,
+	motionDistance,
+	motionDuration,
+	revealVariants,
+	useMotionPreference,
+} from "@/lib/motion";
+import { cn } from "@/lib/utils";
+
+import { KeyboardShortcutsDialog, SignedOutScreen, SignOutDialog, shortcutsKey, useShortcutsKey } from "./account-dialogs";
+import { canCompletePathways, PathwayCompletionProvider } from "./alert-panel/care-pathway";
+import { ConsultSessionProvider } from "./alert-panel/consult-session";
+import type { MonitorView } from "./monitoring/view-controls";
+import type { TriageAlert } from "./monitoring/triage-queue";
+import { withCareTeamActions, type PatientCareTeamGroup } from "./shared/care-team";
+import type { HuddleCall as HuddleCallPanel, HuddleInvite, HuddlePatient, HuddlePerson } from "./huddle/huddle-call";
+import { fallPathwayActions } from "./shared/flag-details";
+import type {
+	AskInterceptPanel as AskInterceptChat,
+	AskInterceptNotice,
+	AskInterceptPatientAvatar,
+	AskInterceptResponder,
+} from "./ask-intercept-panel";
+import { avatarTone, patientInitials } from "./shared/patient-avatar";
+import { usePatientTone } from "./shared/patient-tones";
+import type { CensusListEntry, CensusListPanel as CensusList } from "./census-list-panel";
+import { CurrentUserProvider } from "./current-user";
+import { QuickRequestsProvider, type QuickRequest, type QuickRequestDrafter } from "./shared/quick-requests";
+import { LocationStateProvider, useLocationStateStore, type LocationState } from "./location-state";
+import { PagePreferencesProvider, type PagePreferences } from "./page-preferences";
+import {
+	PatientNavigationProvider,
+	type ActiveAlertsRequest,
+	type NewMessageRecipient,
+	type NewMessageRequest,
+	type PatientNavigation,
+} from "./patient-navigation";
+import {
+	PageHidesToastsProvider,
+	PagePanelSlotProvider,
+	PatientHeaderActionsProvider,
+	sidePanelWidth,
+	type PatientHeaderActions,
+} from "./side-panel";
+import { useLayoutSidebar } from "./use-layout-sidebar";
+
+// This build shows the Monitoring page only (a portfolio piece): Ask Intercept Live, the census list beside a patient's
+// page and the huddle call aren't in it. Their places in the shell render nothing, so the shell stays as the app has it.
+const AskInterceptPanel = (_props: React.ComponentProps<typeof AskInterceptChat>) => null;
+const CensusListPanel = (_props: React.ComponentProps<typeof CensusList>) => null;
+const HuddleCall = (_props: React.ComponentProps<typeof HuddleCallPanel>) => null;
+
+// Monitoring is the only page here: the Sidebar's other items show, but do nothing.
+const demoPage = "Monitoring";
+
+// A patient's details reveal at twice Reveal's duration (1 s; Oct 31, 2026, user's call), so the page change reads. On
+// Back they leave sliding right as they fade (Glide), while the page comes in from the left.
+const detailsRevealVariants = {
+	...revealVariants,
+	animate: { opacity: 1, x: 0, y: 0, transition: { ...enterTransition, duration: motionDuration.slow * 2 } },
+	exit: { opacity: 0, x: motionDistance.medium, transition: exitTransition },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Product content                                                            */
+/* -------------------------------------------------------------------------- */
+
+// The chat's Sidebar item: an action, matched by its label (Oct 27, 2026: "Ask Intercept Live", was "Ask Intercept").
+const askInterceptLabel = "Ask Intercept Live";
+// What Ask in an alert toast asks for the clinician (Scenario 1, step 3: the patient at a glance).
+const patientOverviewQuestion = "Quick overview";
+
+// The Clinical workspace's items (intercept.ds `sidebar` Role=Clinical, Nov 16, 2026; PRD Sidebar NAV-020). No Search
+// item (Oct 31, 2026, user's call): search happens in Ask Intercept Live. The Census page is **Patients**, the full list
+// of everyone treated, in hospital or not (Nov 16, 2026, user's call); Alert Queue became Inbox. Virtual Sepsis is no
+// longer a row (Nov 20, 2026 resync, user's call): Protocols lists it and opens it (`subPages`, PRD Sidebar NAV-044).
+const askGroup: SidebarNavItem[] = [{ icon: SparklesIcon, activeIcon: SparklesSolidIcon, label: askInterceptLabel }];
+
+const clinicalGroups: SidebarNavItem[][] = [
+	askGroup,
+	[
+		{ icon: SquareActivityIcon, activeIcon: SquareActivitySolidIcon, label: "Monitoring", navigateTo: "Monitoring" },
+		{ icon: InboxIcon, activeIcon: InboxSolidIcon, label: "Inbox", navigateTo: "Inbox" },
+		{ icon: MessageCircleMoreIcon, activeIcon: MessageCircleMoreSolidIcon, label: "Messages", navigateTo: "Messages" },
+		{ icon: ListCheckIcon, label: "Protocols", navigateTo: "Protocols" },
+	],
+	[
+		{ icon: CircleUserIcon, activeIcon: CircleUserSolidIcon, label: "Patients", navigateTo: "Patients" },
+		{ icon: CalendarIcon, activeIcon: CalendarSolidIcon, label: "Schedule", navigateTo: "Schedule" },
+		{ icon: ChartColumnIcon, activeIcon: ChartColumnSolidIcon, label: "Analytics", navigateTo: "Analytics" },
+	],
+];
+
+// Intercept's Marketplace sidebar, the oversight side (intercept.ds `sidebar` Role=Marketplace; PRD Sidebar NAV-022).
+const marketplaceGroups: SidebarNavItem[][] = [
+	askGroup,
+	[
+		{ icon: UserSearchIcon, label: "Requests", navigateTo: "Requests" },
+		{ icon: CalendarClockIcon, label: "Open shifts", navigateTo: "Open shifts" },
+		{ icon: UsersIcon, label: "Clinician network", navigateTo: "Clinician network" },
+	],
+	[{ icon: FileTextIcon, label: "Contracts & billing", navigateTo: "Contracts & billing" }],
+];
+
+// Intercept's Administration sidebar (intercept.ds `sidebar` Role=Administration; PRD Sidebar NAV-021).
+const administrationGroups: SidebarNavItem[][] = [
+	askGroup,
+	[
+		{ icon: RadarIcon, label: "Operations", navigateTo: "Operations" },
+		{ icon: CalendarCheckIcon, label: "Coverage", navigateTo: "Coverage" },
+		{ icon: ContactIcon, label: "Providers", navigateTo: "Providers" },
+		{ icon: BuildingIcon, label: "Hospitals", navigateTo: "Hospitals" },
+	],
+	[
+		{ icon: ShieldCheckIcon, label: "Compliance", navigateTo: "Compliance" },
+		{ icon: SettingsIcon, label: "System", navigateTo: "System" },
+	],
+];
+
+/** The account menu's props, as the app header takes them. */
+type AppHeaderAccountMenu = Omit<AccountMenuProps, "children" | "user">;
+
+/** The three workspaces (Left Nav Spec), switched from the account menu (PRD Account menu ACM-010). */
+type InterceptLiveWorkspace = "Clinical" | "Marketplace" | "Administration";
+
+// Each workspace's sidebar and its line in the account menu. Each lands on its first page (Monitoring, Requests,
+// Operations). Marketplace carries "Preview" while its Phase 2 scope is confirmed (Left Nav Spec).
+const workspaceNav: Record<InterceptLiveWorkspace, { description: string; tag?: string; groups: SidebarNavItem[][] }> = {
+	Clinical: { description: "Patients, alerts and messages", groups: clinicalGroups },
+	Marketplace: { description: "Open shifts and coverage requests", tag: "Preview", groups: marketplaceGroups },
+	Administration: { description: "Operations, coverage and providers", groups: administrationGroups },
+};
+
+const allWorkspaces = Object.keys(workspaceNav) as InterceptLiveWorkspace[];
+
+/**
+ * Pages opened from another page rather than from the Sidebar, by the page that opens them: Protocols lists the protocols
+ * and opens each one (PRD Sidebar NAV-044). The Sidebar shows the parent as current while one is open.
+ */
+const subPages: Partial<Record<string, string>> = { "Virtual Sepsis": "Protocols" };
+
+/** The Sidebar item a page belongs to: its own, or its parent's. */
+const navItemOf = (page: string) => subPages[page] ?? page;
+
+/** The workspace a page belongs to; none for a page outside the sidebars (Profile). */
+function workspaceOf(page: string) {
+	return allWorkspaces.find((workspace) =>
+		workspaceNav[workspace].groups.some((group) => group.some((item) => item.navigateTo === navItemOf(page))),
+	);
+}
+
+/** Where a workspace lands: its first page. */
+function landingPage(workspace: InterceptLiveWorkspace) {
+	return workspaceNav[workspace].groups.flat().find((item) => item.navigateTo)?.navigateTo as InterceptLivePage;
+}
+
+const navFooter: SidebarNavItem[] = [
+	{ icon: BookOpenTextIcon, label: "Documentation" },
+	{ icon: LifeBuoyIcon, label: "Support" },
+];
+
+// Every page (each workspace's Sidebar pages, then Profile), with the empty state it shows when a layout doesn't render it. Ask Intercept isn't a page (it
+// opens over the current one), so it has no entry.
+const emptyPages = {
+	// The Monitoring page is the Specification's Tele-Critical Care Clinical Surveillance module: the patients in
+	// hospital now.
+	Monitoring: {
+		title: "No patients being monitored",
+		description: "Patients you're monitoring will appear here, with their live vitals and trends.",
+	},
+	Inbox: {
+		title: "Nothing in your inbox",
+		description: "Alerts, notes and orders waiting on you will appear here.",
+	},
+	Messages: {
+		title: "No messages yet",
+		description: "Messages with your patients' bedside nurses, from every hospital you cover, will appear here.",
+	},
+	Protocols: {
+		title: "No protocols running",
+		description: "Protocols tracking your patients, like Virtual Sepsis, will appear here.",
+	},
+	"Virtual Sepsis": {
+		title: "No patients on sepsis watch",
+		description: "Patients flagged by sepsis screening will appear here.",
+	},
+	// Everyone the program has treated, in hospital or not (the Census page until Nov 16, 2026).
+	Patients: {
+		title: "No patients yet",
+		description: "Every patient you've cared for will appear here, whether they're in hospital or not.",
+	},
+	Schedule: {
+		title: "No shifts scheduled",
+		description: "Your shifts across your hospitals will appear here.",
+	},
+	Analytics: {
+		title: "No analytics yet",
+		description: "Once your patients have activity, you'll see trends and outcomes here.",
+	},
+	// Marketplace (Intercept oversight).
+	Requests: {
+		title: "No coverage requests",
+		description: "Hospitals' requests for specialists and shift coverage will appear here.",
+	},
+	"Open shifts": { title: "No open shifts", description: "Shifts hospitals need covered will appear here." },
+	"Clinician network": {
+		title: "No clinicians yet",
+		description: "Clinicians who take Marketplace shifts will appear here, with their credentials.",
+	},
+	"Contracts & billing": {
+		title: "No contracts yet",
+		description: "Contracts, rates and invoices with hospitals will appear here.",
+	},
+	// Administration (Intercept).
+	Operations: {
+		title: "Nothing to show yet",
+		description: "Shifts, call queues and who's online will appear here.",
+	},
+	Coverage: { title: "No coverage scheduled", description: "Shift coverage across your hospitals will appear here." },
+	Providers: { title: "No providers yet", description: "Clinicians, their licenses and privileges will appear here." },
+	Hospitals: {
+		title: "No hospitals yet",
+		description: "Hospitals, their setup and integration status will appear here.",
+	},
+	Compliance: {
+		title: "Nothing to review",
+		description: "Audit logs, credential expiries and access reviews will appear here.",
+	},
+	System: { title: "No system settings yet", description: "Platform settings, integrations and roles will appear here." },
+	// The account menu's Profile & credentials, outside the sidebars.
+	Profile: {
+		title: "No credentials on file",
+		description: "Your licenses, hospital privileges and when each one expires will appear here.",
+	},
+} satisfies Record<string, { title: string; description: string }>;
+
+type InterceptLivePage = keyof typeof emptyPages;
+
+/** Every page, in the Sidebars' order (Clinical, Marketplace, Administration), then Profile. */
+const interceptLivePages = Object.keys(emptyPages) as InterceptLivePage[];
+
+/** "Wed Oct 21 · 4:54 PM" in the user's locale: weekday, month and day (without the locale's commas), then the time. */
+function formatClock(date: Date) {
+	const day = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" })
+		.formatToParts(date)
+		.filter((part) => part.type !== "literal")
+		.map((part) => part.value)
+		.join(" ");
+	const time = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(date);
+	return `${day} · ${time}`;
+}
+
+/** Time left in the shift, "Shift ends in 3h 45m" ("in 45m" under an hour), or "Shift ended" once it's past. */
+function formatShiftRemaining(endsAt: string, now: number) {
+	const minutes = Math.ceil((Date.parse(endsAt) - now) / 60_000);
+	if (minutes <= 0) return "Shift ended";
+	const hours = Math.floor(minutes / 60);
+	return `Shift ends in ${hours ? `${hours}h ` : ""}${minutes % 60}m`;
+}
+
+/**
+ * The page's color mode, kept as the `.dark` class on <html> (so portaled menus and tooltips follow it too). It also
+ * watches the class, so anything else that changes it (e.g. Storybook's toolbar) stays in sync. An app would usually
+ * own this in its theme provider instead.
+ */
+function useDocumentTheme() {
+	const read = () =>
+		typeof document !== "undefined" && document.documentElement.classList.contains("dark") ? "dark" : "light";
+	const [theme, setTheme] = React.useState<"light" | "dark">(read);
+
+	React.useEffect(() => {
+		const observer = new MutationObserver(() => setTheme(read()));
+		observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+		return () => observer.disconnect();
+	}, []);
+
+	const toggleTheme = React.useCallback(() => {
+		document.documentElement.classList.toggle("dark", read() === "light");
+	}, []);
+
+	return { theme, toggleTheme };
+}
+
+/**
+ * The sticky header, with a subtle shadow while the page scrolls under it, fading with the padding (same 300ms and
+ * curve as standardTransition). `hidden` slides it up out of view on the same curve (a patient's page, scrolling down);
+ * instant under reduced motion. On a patient's page the shadow belongs to the stuck Patient Header instead, so pass
+ * `shadow: false` there (Nov 25, 2026, user's call).
+ */
+const headerClassName = (compact: boolean, { hidden = false, shadow = true }: { hidden?: boolean; shadow?: boolean } = {}) =>
+	cn(
+		"sticky top-0 z-20 bg-background transition-[translate,box-shadow] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none",
+		compact && shadow ? "shadow-sm" : "shadow-none",
+		hidden && "-translate-y-full",
+	);
+
+/**
+ * On a patient's page, past this much scroll, scrolling down hides the app header; above it the header always shows.
+ * The header's own height (60px), so it never slides away while any of it is still in its place.
+ */
+const appHeaderHideAfter = 60;
+/**
+ * How far the page has to scroll up before the app header comes back. Not 0: when the header compacts (60 → 52px), the
+ * browser's scroll anchoring moves the page up those 8px, which isn't the user scrolling up.
+ */
+const appHeaderShowAfterUp = 12;
+
+/* -------------------------------------------------------------------------- */
+/* Intercept Live shell                                                       */
+/* -------------------------------------------------------------------------- */
+
+/** A patient's details, as the shell shows them: the name for the header's breadcrumb, the page, and the header's actions. */
+type PatientDetailsView = {
+	name: string;
+	content: React.ReactNode;
+	headerActions?: Pick<
+		AppHeaderPatientProps,
+		| "onVideoConsult"
+		| "onOpenMessages"
+		| "unreadMessages"
+		| "onRaiseConcern"
+		| "onHuddleTeam"
+		| "onEscalate"
+		| "moreActions"
+		| "createActions"
+		| "team"
+		| "onOpenTeam"
+	>;
+	/** The care team panel's groups, opened from the header's care team avatars (PRD Care team). */
+	careTeam?: PatientCareTeamGroup[];
+	/** The patients of the list the patient was opened from, in its order, for the census list (only those in hospital show; PRD PD-015). */
+	patientList?: CensusListEntry[];
+	/** The patient's tags ("Ventilated"…), for Ask Intercept Live's questions about them. */
+	tags?: string[];
+	/** Their avatar (photo, else initials in their tone), for Ask Intercept Live's patient chip. */
+	avatar?: AskInterceptPatientAvatar;
+};
+
+/** Where the open patient sits in the list it was opened from, to step to the previous or next one (PRD PD-015). */
+type PatientStepper = {
+	previousId?: string;
+	nextId?: string;
+	/** 1-based, e.g. 3 of 14. Missing when the patient wasn't opened from a list. */
+	position?: { index: number; count: number };
+	/** The ids of the list the patient was opened from, in its order; the page's own list when opened from elsewhere. */
+	list?: string[];
+	onSelectPatient: (patientId: string) => void;
+	/** Opened answering a consult request (`openPatient`'s `consult`): the page opens with the video consult on. */
+	consult?: "answered";
+	/** Opened at an alert's pathway (`openPatient`'s `pathway`): the page opens with its Pathway panel out. */
+	pathway?: PatientPathwayTarget;
+	/** Opened on a tab (`openPatient`'s `section`): the page opens there instead of the Overview. */
+	section?: string;
+};
+
+/**
+ * Where the patient's page opens its Pathway panel: an alert's pathway, and a part of it to scroll to, e.g. the
+ * discharge referrals a notice is about. The alert panel shows the same pathway (Pathway, on its score line).
+ */
+type PatientPathwayTarget = { alertId?: string; focus?: "discharge" };
+
+/** The patient whose details are open, and the list they were opened from. */
+type OpenPatient = {
+	id: string;
+	list?: string[];
+	consult?: "answered";
+	pathway?: PatientPathwayTarget;
+	/** The tab the page opens on (`openPatient`'s `section`), e.g. a notice's Review handoff opens Discharge (Scenario 6). */
+	section?: string;
+};
+
+/**
+ * A clinician on shift with the user: the header's team, and the Intercept team its panel lists outside a patient (PRD
+ * Care team CTM-040).
+ */
+type TeamOnShiftPerson = AppHeaderPerson & {
+	/** What they do at the hub: "Intercept APP", "Intercept RN". */
+	role?: string;
+	presence?: "online" | "away" | "offline";
+};
+
+/** A huddle or a message started from the team on shift's panel, and who it's for. */
+type TeamOnShiftAction = "huddle" | "message";
+
+type InterceptLiveProps = {
+	/**
+	 * Preformatted date and time, e.g. "Wed Oct 21 · 4:54 PM". Defaults to the user's current date and time, in their
+	 * locale, updating every minute; pass one to pin the clock (e.g. for a screenshot).
+	 */
+	clock?: string;
+	user: AppHeaderUser;
+	/**
+	 * When the user's shift ends, ISO 8601. The header counts down to it, updating each minute ("Shift ends in 3h 45m").
+	 * Without it, or before the first client render, `user.shiftEnds` shows as given.
+	 */
+	shiftEndsAt?: string;
+	/**
+	 * The clinicians on shift with the user: overlapping in the header, and the panel they open off a patient's page, the
+	 * care team panel's Intercept team alone (PRD Care team CTM-040).
+	 */
+	team: TeamOnShiftPerson[];
+	/**
+	 * Start huddle (while online) or Message on someone in the team on shift's panel, and Add people in a huddle, with who
+	 * it's for. Reported only: the huddle call opens on its own (CTM-041) and Message opens Messages (MSG-025).
+	 */
+	onTeamAction?: (action: TeamOnShiftAction, person: { name: string; role?: string }) => void;
+	/**
+	 * The workspaces the user has, switched from the account menu (PRD Account menu ACM-010). All three by default: the
+	 * prototype shows the switcher for demos. With one, there's no switcher.
+	 */
+	workspaces?: InterceptLiveWorkspace[];
+	/**
+	 * The shift the user is on (hospitals, call queues), for the account menu's My shift and Start handoff; its end is
+	 * `shiftEndsAt`'s countdown. Without it, the user is off shift: no My shift, and Sign out doesn't ask to hand off.
+	 */
+	shift?: Omit<AccountMenuShift, "ends">;
+	/** Unread messages. From 1, the Sidebar's Messages item shows a flashing brand dot (`navAlerts.Messages` wins). */
+	unreadMessages: number;
+	/**
+	 * The content of each page the layout builds. The Sidebar's other pages show their title and an empty state. A page
+	 * can open its own side panel right of the canvas with PagePanel (e.g. Monitoring's live feed).
+	 */
+	pages: Partial<Record<InterceptLivePage, React.ReactNode>>;
+	/** The page shown first. Monitoring by default, the Sidebar's first page. */
+	defaultPage?: InterceptLivePage;
+	/**
+	 * A patient's details page (PRD Patient details), shown over the current page when the page opens one of its
+	 * patients: the header turns to its patient variant, with a breadcrumb back. Gets the patient's id and where they sit
+	 * in the list they were opened from; returns their name and page, or null for a patient it can't show. Without it,
+	 * opening a patient leaves the page as it is.
+	 */
+	renderPatientDetails?: (patientId: string, stepper: PatientStepper) => PatientDetailsView | null;
+	/**
+	 * An alert, opened (the alert modal), when a page opens one: a monitoring card's alert bar or an alert toast's maximize
+	 * button. Gets the patient and the alert (none from a card: the layout picks the one its bar shows), and `open` /
+	 * `onOpenChange` for the modal, kept after it closes so it can animate out. Without it, opening an alert opens the
+	 * patient's details.
+	 */
+	renderAlert?: (target: OpenAlert, controls: AlertControls) => React.ReactNode;
+	/**
+	 * The app's alerts, for the flags whose popover leads to an alert's pathway: Fall risk's "View fall prevention
+	 * pathway", wherever the flag shows (cards, the patient's page, the alert modal), when the patient has a bed sensor
+	 * alert. It opens the patient's page with that pathway out. Without them, no flag has the button.
+	 */
+	alerts?: TriageAlert[];
+	/** A patient whose details show first, over `defaultPage`, with the list to step through. */
+	defaultPatient?: OpenPatient;
+	/**
+	 * An alert open from the start, over the page (and `defaultPatient`, if set), as if the user had opened it: the
+	 * patient's alert modal (their top alert without an `alertId`, as a card's alert bar opens it), with `consult: true`
+	 * its video consult already calling, as its Video consult button does. Needs `renderAlert`.
+	 */
+	defaultAlert?: OpenAlert;
+	/**
+	 * The tab, panels and modals open from the start (`location-state.tsx`: `tab`, `panels`, `alertPanels`, `side`,
+	 * `feed`, `filters`), e.g. from a shared link. Each applies to the first part that opens with it: the patient's tab to
+	 * `defaultPatient`'s page, `alertPanels` to `defaultAlert`.
+	 */
+	defaultLocationState?: LocationState;
+	/**
+	 * Where the user is, each time it changes (and once at the start): the Sidebar's page, and the patient whose details
+	 * are open over it, if any. E.g. to keep the address in step, so a shared link opens the same place.
+	 */
+	/**
+	 * The address of a place in the app: a Sidebar page, or a patient's page over it. With it, the Sidebar's pages and the
+	 * pages' patient cards and rows (and the census list, and the live feed's patient lines) are links, so Cmd/Ctrl+click,
+	 * a middle-click or "Open in new tab" open them in a new tab while a plain click still moves in place. The prototype
+	 * builds it from the story's address (`usePrototypeLocation`).
+	 */
+	locationHref?: (location: { page: InterceptLivePage; patientId?: string }) => string | undefined;
+	onLocationChange?: (location: {
+		page: InterceptLivePage;
+		patientId?: string;
+		/** The alert open over it (the alert modal), if any, and whether it was opened with its video consult calling. */
+		alert?: { patientId: string; consult?: boolean };
+		/** The tab, panels and modals open now, each missing at its default (`location-state.tsx`). */
+		state: LocationState;
+	}) => void;
+	/**
+	 * Answers questions in Ask Intercept Live, with the page and the patient on screen. Without it, the chat greets the
+	 * user and says it can't answer yet.
+	 */
+	askIntercept?: AskInterceptResponder;
+	/**
+	 * Drafts a thread's quick request from its instructions, reading the conversation and the patient's chart (PRD
+	 * Messages MSG-005). Without it, a command writes its message with the placeholders filled.
+	 */
+	draftQuickRequest?: QuickRequestDrafter;
+	/**
+	 * The clinician's own quick requests, saved from earlier, offered in every thread after the built-in ones (PRD
+	 * Messages MSG-005). Read when the shell mounts.
+	 */
+	savedQuickRequests?: QuickRequest[];
+	/**
+	 * What Ask Intercept Live tells the user unasked, e.g. that patients' alerts changed. Each new `id` is posted once in
+	 * the conversation, whether the chat is open or not.
+	 */
+	askInterceptNotice?: AskInterceptNotice;
+	/**
+	 * The Sidebar's Prototype menu (prototype only, not the product): scenarios, views and shortcuts that jump to a
+	 * specific moment of the prototype, grouped by `group`. With `onResetPrototype`, "Reset prototype" closes the menu
+	 * after a divider. Without either, there's no Prototype item.
+	 */
+	prototype?: PrototypeShortcut[];
+	/** "Reset prototype": starts the prototype over, in its initial state. */
+	onResetPrototype?: () => void;
+	/**
+	 * An alert dot on Sidebar items, by page: the severity to show, e.g. Monitoring's worst open alert. It flashes while
+	 * shown; none, or `resolved`, shows no dot.
+	 */
+	navAlerts?: Partial<Record<InterceptLivePage, SidebarAlert>>;
+	/** Parts the layout adds inside the shell, where they can open patients, e.g. its alert toasts (`AlertToasts`). */
+	children?: React.ReactNode;
+};
+
+/**
+ * The alert a page opened: the patient's, and which one when the page knows (a toast does, a card's bar doesn't).
+ * `consult`: opened to start the video consult, so the call is already ringing.
+ */
+type OpenAlert = { patientId: string; alertId?: string; consult?: boolean | "answered"; focus?: "discharge" };
+
+/** What the alert modal needs from the shell. */
+type AlertControls = {
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+	/** Closes the modal and opens the patient's details. */
+	/** Opens the alert's patient; none without patient pages (this build), so the alert's name isn't a link. */
+	openPatient?: () => void;
+};
+
+/** One entry in the Sidebar's Prototype menu. */
+type PrototypeShortcut = {
+	/** The menu group it sits in, e.g. "Scenarios", "Views", "Shortcuts". */
+	group: string;
+	label: string;
+	/** The page it opens. */
+	page?: InterceptLivePage;
+	/** A patient whose details it opens, over `page`. */
+	patientId?: string;
+	/** An alert it opens (the alert modal) over `page`, with `consult: true` its video consult calling. */
+	alert?: OpenAlert;
+	/** Anything else it does, e.g. restart the scripted live feed. */
+	onSelect?: () => void;
+	/** A view that stays on until chosen again (e.g. the Kanban board): shown with a check while it's on. */
+	checked?: boolean;
+	/** A page outside the prototype it opens in a new tab instead (e.g. a demo storyboard), with an external-link icon. */
+	href?: string;
+	/** An icon at the item's end, where a storyboard's external-link icon sits, e.g. play for a scenario. */
+	icon?: LucideIcon;
+};
+
+/** A teammate on shift as a huddle's person. */
+const huddlePerson = (person: TeamOnShiftPerson): HuddlePerson => ({
+	name: person.name,
+	role: person.role,
+	initials: person.initials,
+	photo: person.src,
+	tone: person.tone,
+	presence: person.presence,
+});
+
+/** A care team panel's person as a new message's recipient. */
+const newMessageRecipient = (
+	person: { name: string; role?: string; initials: string; photo?: string; tone?: NewMessageRecipient["tone"]; presence?: NewMessageRecipient["presence"] },
+	organization?: string,
+): NewMessageRecipient => ({
+	name: person.name,
+	role: person.role,
+	organization,
+	initials: person.initials,
+	photo: person.photo,
+	tone: person.tone,
+	presence: person.presence,
+});
+
+/**
+ * The team on shift as the care team panel's Intercept team (its `intercept` variant, PRD Care team CTM-040): Start
+ * huddle while online (the huddle call, CTM-041) and Message, each reported with who it's for.
+ */
+function teamOnShiftGroups(
+	team: TeamOnShiftPerson[],
+	onTeamAction?: (action: TeamOnShiftAction, person: { name: string; role?: string }) => void,
+	newMessage?: PatientNavigation["newMessage"],
+	onHuddle?: (person: TeamOnShiftPerson) => void,
+): CareTeamPanelGroup[] {
+	return [
+		{
+			id: "intercept",
+			label: "Intercept team",
+			kind: "intercept",
+			members: team.map((person) => ({
+				id: person.name,
+				name: person.name,
+				role: person.role,
+				initials: person.initials,
+				photo: person.src,
+				tone: person.tone,
+				presence: person.presence,
+				videoCallLabel: "Start huddle with",
+				// Reported, then the huddle call opens (`huddle/huddle-call.tsx`, CTM-041).
+				onVideoCall:
+					onTeamAction || onHuddle
+						? () => {
+								onTeamAction?.("huddle", { name: person.name, role: person.role });
+								onHuddle?.(person);
+							}
+						: undefined,
+				// Reported, then a new message to them about no patient (MSG-025) when the layout has Messages.
+				onMessage:
+					onTeamAction || newMessage
+						? () => {
+								onTeamAction?.("message", { name: person.name, role: person.role });
+								newMessage?.({ to: newMessageRecipient({ ...person, photo: person.src }) });
+							}
+						: undefined,
+			})),
+		},
+	];
+}
+
+/**
+ * Intercept Live's Provider Desktop: the Sidebar (collapsed to its rail by default, and on its own at lg and below;
+ * DESIGN.md "Sidebar auto-collapses at lg and below") beside the canvas, with the sticky
+ * AppHeader over the current page. Figma origin: Intercept-Live › Census (1:350).
+ */
+function InterceptLive({
+	clock,
+	user,
+	shiftEndsAt,
+	team,
+	onTeamAction,
+	workspaces = allWorkspaces,
+	shift,
+	unreadMessages,
+	pages,
+	defaultPage = "Monitoring",
+	renderPatientDetails,
+	renderAlert,
+	alerts,
+	defaultPatient,
+	defaultAlert,
+	defaultLocationState,
+	onLocationChange,
+	locationHref,
+	askIntercept,
+	draftQuickRequest,
+	savedQuickRequests,
+	askInterceptNotice,
+	prototype = [],
+	onResetPrototype,
+	navAlerts,
+	children,
+}: InterceptLiveProps) {
+	// Collapsed to the rail by default, and always at lg (1024) and below.
+	const { sidebarCollapsed, handleSidebarCollapsedChange } = useLayoutSidebar(true);
+	// The app's avatar colors (`shared/patient-tones.tsx`), for the chat's patient chip.
+	const toneOf = usePatientTone();
+	const [page, setPage] = React.useState<InterceptLivePage>(defaultPage);
+	// The workspace on screen: the one the page belongs to, kept on a page outside the sidebars (Profile). Switching it
+	// in the account menu lands on its first page (PRD Account menu ACM-010).
+	const [workspace, setWorkspace] = React.useState<InterceptLiveWorkspace>(() => workspaceOf(defaultPage) ?? "Clinical");
+	React.useEffect(() => {
+		const pageWorkspace = workspaceOf(page);
+		if (pageWorkspace) setWorkspace(pageWorkspace);
+	}, [page]);
+	// The account menu's settings (PRD Account menu): the user's status, how Monitoring opens, and whether alerts ping.
+	const [status, setStatus] = React.useState<AccountMenuStatus>("available");
+	const [monitorView, setMonitorView] = React.useState<MonitorView>("full");
+	const [alertSounds, setAlertSounds] = React.useState(true);
+	const [shortcutsOpen, setShortcutsOpen] = React.useState(false);
+	// The huddle with the team on shift (PRD Care team CTM-041): the latest Start huddle, and whether it's shrunk.
+	const [huddle, setHuddle] = React.useState<{ invite: HuddleInvite; minimized: boolean } | null>(null);
+	const startHuddle = React.useCallback(
+		(person: TeamOnShiftPerson, patient?: HuddlePatient) =>
+			setHuddle({ invite: { person: huddlePerson(person), patient, key: Date.now() }, minimized: false }),
+		[],
+	);
+	const openShortcuts = React.useCallback(() => setShortcutsOpen(true), []);
+	useShortcutsKey(openShortcuts);
+	const [signOutOpen, setSignOutOpen] = React.useState(false);
+	const [signedOut, setSignedOut] = React.useState(false);
+	// Patient details open over the page, which stays mounted underneath (PRD PD-001); the Sidebar shows no item active meanwhile.
+	const [openPatient, setOpenPatient] = React.useState<OpenPatient | null>(defaultPatient ?? null);
+	// The alert modal over everything. The last alert stays after it closes, so the modal can animate out.
+	// `key` counts the openings, so each one starts the modal afresh (its consult, its scroll).
+	const [openAlert, setOpenAlert] = React.useState<(OpenAlert & { open: boolean; key: number }) | null>(() =>
+		defaultAlert ? { ...defaultAlert, open: true, key: 1 } : null,
+	);
+	// The left side panel: Ask Intercept Live (an action, not a page: it leaves the current page as it is) or, on a
+	// patient's page, the patient list. They share the place, so opening one closes the other.
+	// A shared link's `side` opens one of them (the patient list only with a patient's page).
+	const [leftPanel, setLeftPanel] = React.useState<"chat" | "patients" | null>(() =>
+		defaultLocationState?.side === "chat" || (defaultLocationState?.side === "patients" && defaultPatient)
+			? (defaultLocationState.side as "chat" | "patients")
+			: null,
+	);
+	// The tab, panels and modals the parts report for the address (`location-state.tsx`).
+	const { store: locationStore, state: reportedLocation } = useLocationStateStore(defaultLocationState);
+	const chatOpen = leftPanel === "chat";
+	const setChatOpen = React.useCallback((open: boolean) => setLeftPanel(open ? "chat" : null), []);
+	const toggleLeftPanel = React.useCallback(
+		(panel: "chat" | "patients") => setLeftPanel((current) => (current === panel ? null : panel)),
+		[],
+	);
+	const [patientListWidth, setPatientListWidth] = React.useState<number>(sidePanelWidth.min);
+	// View choices that hold across pages (Group by hospital, each page's sort and My patients), so switching pages, or
+	// opening a patient and coming back, keeps them.
+	const [groupByHospital, setGroupByHospital] = React.useState(false);
+	const [sortBy, setSortBy] = React.useState<PagePreferences["sortBy"]>({});
+	const [sortReversed, setSortReversed] = React.useState<PagePreferences["sortReversed"]>({});
+	const [scope, setScope] = React.useState<PagePreferences["scope"]>({});
+	// Monitoring's Active alerts chip, for the alert toasts' ping.
+	const [activeAlerts, setActiveAlerts] = React.useState(false);
+	// Closed alert toasts stay closed across pages, until a reload.
+	const [closedAlertToasts, setClosedAlertToasts] = React.useState<PagePreferences["closedAlertToasts"]>({});
+	const currentPage = page === "Patients" ? "patients" : page === "Monitoring" ? "monitoring" : undefined;
+	const pagePreferences = React.useMemo<PagePreferences>(
+		() => ({
+			groupByHospital,
+			onGroupByHospitalChange: setGroupByHospital,
+			sortBy,
+			onSortByChange: (page, next) => setSortBy((current) => ({ ...current, [page]: next })),
+			sortReversed,
+			onSortReversedChange: (page, next) => setSortReversed((current) => ({ ...current, [page]: next })),
+			scope,
+			onScopeChange: (page, next) => setScope((current) => ({ ...current, [page]: next })),
+			activeAlerts,
+			onActiveAlertsChange: setActiveAlerts,
+			currentPage,
+			closedAlertToasts,
+			onCloseAlertToast: (alertId, severity) =>
+				setClosedAlertToasts((current) => ({ ...current, [alertId]: severity })),
+			monitorView,
+			alertSounds,
+		}),
+		[groupByHospital, sortBy, sortReversed, scope, activeAlerts, currentPage, closedAlertToasts, monitorView, alertSounds],
+	);
+	// Where the current page's side panel renders (PagePanel).
+	const [panelSlot, setPanelSlot] = React.useState<HTMLDivElement | null>(null);
+	// A patient page's own header actions (its video consult and messages panels; usePatientHeaderActions), over the
+	// view's `headerActions`.
+	const [patientHeaderActions, setPatientHeaderActions] = React.useState<PatientHeaderActions | null>(null);
+	// The header's own buttons: the video consult with someone named is the care team panel's, not a header button.
+	const { onVideoConsultWith: _videoConsultWith, ...appHeaderActions } = patientHeaderActions ?? {};
+	// How many of a page's panels hide the toasts (the live feed, Filters; useHideToasts): both can be open, so closing one
+	// keeps them hidden while the other stays.
+	const [panelsHidingToasts, setPanelsHidingToasts] = React.useState(0);
+	const setPanelHidesToasts = React.useCallback(
+		(hidden: boolean) => setPanelsHidingToasts((count) => Math.max(0, count + (hidden ? 1 : -1))),
+		[],
+	);
+	// Kept here, so the chat reopens at the width it was left at.
+	const [chatWidth, setChatWidth] = React.useState<number>(sidePanelWidth.default);
+	// Unread messages flash a brand dot on Messages (Nov 6, 2026, user's call: it replaced the header's Messages button),
+	// unless the page sets Messages' dot itself.
+	const shownNavAlerts = React.useMemo<Partial<Record<InterceptLivePage, SidebarAlert>>>(
+		() => ({ ...(unreadMessages > 0 ? { Messages: "unread" as const } : {}), ...navAlerts }),
+		[navAlerts, unreadMessages],
+	);
+	// The Sidebar's Ask Intercept Live: set below, once the chat's patient is known (it opens about the patient on screen).
+	const sidebarChatRef = React.useRef(() => toggleLeftPanel("chat"));
+	const groups = React.useMemo(
+		() =>
+			workspaceNav[workspace].groups.map((group) =>
+				group.map((item) =>
+					item.navigateTo !== demoPage
+						? { ...item, navigateTo: undefined, onClick: undefined }
+						: item.label === askInterceptLabel
+						? // Pressed while its column is open: the solid sparkles, never the current page's look (PRD Sidebar NAV-030).
+							{ ...item, pressed: chatOpen, onClick: () => sidebarChatRef.current() }
+						: item.navigateTo
+							? {
+									...item,
+									alert: shownNavAlerts[item.navigateTo as InterceptLivePage] ?? item.alert,
+									// A link to the page, so Cmd/Ctrl+click opens it in a new tab.
+									href: locationHref?.({ page: item.navigateTo as InterceptLivePage }),
+								}
+							: item,
+				),
+			),
+		[toggleLeftPanel, shownNavAlerts, workspace, chatOpen, locationHref],
+	);
+	// The Prototype menu: its shortcuts by group, a divider between groups, then "Reset prototype" after a divider (as in
+	// bethere-ucl).
+	const prototypeGroups = [...new Set(prototype.map((shortcut) => shortcut.group))];
+	const openShortcut = (shortcut: PrototypeShortcut) => {
+		if (shortcut.page) setPage(shortcut.page);
+		// A view switch that opens nothing leaves the patient's page open, to see it change.
+		if (shortcut.page || shortcut.patientId) setOpenPatient(shortcut.patientId ? { id: shortcut.patientId } : null);
+		const { alert } = shortcut;
+		if (alert) setOpenAlert((current) => ({ ...alert, open: true, key: (current?.key ?? 0) + 1 }));
+		shortcut.onSelect?.();
+	};
+	const prototypeMenu =
+		prototype.length || onResetPrototype ? (
+			<>
+				{prototypeGroups.map((group, index) => (
+					<DropdownMenuGroup key={group}>
+						{index > 0 ? <DropdownMenuSeparator /> : null}
+						<DropdownMenuLabel>{group}</DropdownMenuLabel>
+						{prototype
+							.filter((shortcut) => shortcut.group === group)
+							.map((shortcut) =>
+								shortcut.href ? (
+									<DropdownMenuItem key={shortcut.label} asChild>
+										<a href={shortcut.href} target='_blank' rel='noopener noreferrer'>
+											{shortcut.label}
+											<ExternalLinkIcon aria-hidden='true' className='ml-auto size-3.5 text-muted-foreground' />
+											<span className='sr-only'>(opens in a new tab)</span>
+										</a>
+									</DropdownMenuItem>
+								) : shortcut.checked === undefined ? (
+									<DropdownMenuItem key={shortcut.label} onSelect={() => openShortcut(shortcut)}>
+										{shortcut.label}
+										{shortcut.icon ? (
+											<shortcut.icon aria-hidden='true' className='ml-auto size-3.5 text-muted-foreground' />
+										) : null}
+									</DropdownMenuItem>
+								) : (
+									<DropdownMenuCheckboxItem
+										key={shortcut.label}
+										checked={shortcut.checked}
+										onSelect={() => openShortcut(shortcut)}
+									>
+										{shortcut.label}
+									</DropdownMenuCheckboxItem>
+								),
+							)}
+					</DropdownMenuGroup>
+				))}
+				{prototype.length && onResetPrototype ? <DropdownMenuSeparator /> : null}
+				{onResetPrototype ? (
+					<DropdownMenuItem
+						onSelect={() => {
+							// Starting over shows toasts again, whatever Close all or Don't show held back (Nov 6, 2026, user's call).
+							muteToasts(null);
+							onResetPrototype();
+						}}
+					>
+						<Undo2Icon aria-hidden='true' />
+						Reset prototype
+					</DropdownMenuItem>
+				) : null}
+			</>
+		) : null;
+	const footerItems = prototypeMenu
+		? [...navFooter, { icon: MenuIcon, label: "Prototype", menu: prototypeMenu }]
+		: navFooter;
+	// The header sticks to the top of the canvas and tightens once the canvas scrolls; back at the top it relaxes.
+	const canvasRef = React.useRef<HTMLDivElement>(null);
+	const { scrollY } = useScroll({ container: canvasRef });
+	const [headerCompact, setHeaderCompact] = React.useState(false);
+	// The page's scroll position, restored on Back from a patient's details (PRD PD-AC-04). It's kept from the scroll
+	// events while the page shows, not read when a patient opens: by then React's focus restore may have moved it. The
+	// details start at the top, and so does each patient stepped to.
+	const pageScroll = React.useRef(0);
+	const openPatientId = openPatient?.id ?? null;
+	const patientWasOpen = React.useRef(openPatientId !== null);
+	// On a patient's page the app header slides away while the page scrolls down and comes back as soon as it scrolls up,
+	// whatever the position (PRD Patient details PD-016, Nov 25, 2026, user's call); near the top it always shows. The
+	// Patient Header sticks in its place meanwhile (`appHeaderHidden` in the navigation context).
+	const [headerScrollHidden, setHeaderScrollHidden] = React.useState(false);
+	const lastScrollY = React.useRef(0);
+	const scrolledUp = React.useRef(0);
+	const appHeaderHidden = openPatientId !== null && headerScrollHidden;
+	useMotionValueEvent(scrollY, "change", (y) => {
+		setHeaderCompact(y > 0);
+		const last = lastScrollY.current;
+		lastScrollY.current = y;
+		// A move the browser made, not the user (Nov 30, 2026, user's report: the header flickered after a filter changed
+		// the page): when the page gets shorter (the Patient Header minimizing, a filter emptying a table), the browser pulls
+		// the scroll position up to its new end. Counted as a scroll up, that brought the app header back, which grew the
+		// Patient Header, and so on. A move up that lands exactly at the end is that clamp (the user scrolling up from the end
+		// moves away from it), so it leaves the app header as it is.
+		const canvas = canvasRef.current;
+		const atEnd = canvas ? y >= canvas.scrollHeight - canvas.clientHeight - 1 : false;
+		if (y < last && atEnd) {
+			if (!patientWasOpen.current) pageScroll.current = y;
+			return;
+		}
+		scrolledUp.current = y < last ? scrolledUp.current + (last - y) : 0;
+		if (y <= appHeaderHideAfter) setHeaderScrollHidden(false);
+		else if (y > last) setHeaderScrollHidden(true);
+		else if (scrolledUp.current >= appHeaderShowAfterUp) setHeaderScrollHidden(false);
+		if (!patientWasOpen.current) pageScroll.current = y;
+	});
+	React.useLayoutEffect(() => {
+		const canvas = canvasRef.current;
+		if (!canvas) return;
+		// Each patient's page, and the page on Back, start with the app header in view.
+		setHeaderScrollHidden(false);
+		if (openPatientId !== null) canvas.scrollTop = 0;
+		else if (patientWasOpen.current) canvas.scrollTop = pageScroll.current;
+		patientWasOpen.current = openPatientId !== null;
+	}, [openPatientId]);
+	// Who the chat is about. From the app header's Ask Intercept button (Oct 31, 2026, user's call) it's the patient on
+	// screen, with no name of its own: it holds while their details are open, and it asks for their Quick overview. From Ask in an alert toast (Nov 2, 2026,
+	// user's call) it carries the name, so it holds on any page. Removing the patient (the chip over the message box),
+	// closing the chat or opening another patient's details ends it. From the Sidebar, it's the patient on screen too, when
+	// there is one (Nov 6, 2026, user's call; it was always general), without asking anything; elsewhere it's general.
+	const [chatPatient, setChatPatient] = React.useState<{ id: string; name?: string; tags?: string[] } | null>(null);
+	// The patient a page is about without their details open (Messages' open conversation; `setScreenPatient`). Read only
+	// when the Sidebar opens the chat, so a ref: reporting it doesn't re-render the shell.
+	const screenPatientRef = React.useRef<{ id: string; name: string; tags?: string[] } | null>(null);
+	sidebarChatRef.current = () => {
+		if (leftPanel !== "chat") {
+			// The patient's page first; else the page's patient (Nov 23, 2026, user's call: Messages' conversation).
+			if (openPatientId !== null) setChatPatient({ id: openPatientId });
+			else if (screenPatientRef.current) setChatPatient(screenPatientRef.current);
+		}
+		toggleLeftPanel("chat");
+	};
+	// The question asked for the user when Ask in a toast opens the chat (AskInterceptPanel's `opener`).
+	const [chatOpener, setChatOpener] = React.useState<{ id: string; question: string } | undefined>(undefined);
+	const openerCount = React.useRef(0);
+	// Reported after each navigation, not on every render: the latest callback is read when it fires.
+	const onLocationChangeRef = React.useRef(onLocationChange);
+	onLocationChangeRef.current = onLocationChange;
+	const alertPatientId = openAlert?.open ? openAlert.patientId : undefined;
+	const alertConsult = Boolean(openAlert?.open && openAlert.consult);
+	// The left panel, as it shows: the patient list only on a patient's page.
+	const shownSide = leftPanel === "chat" || (leftPanel === "patients" && openPatientId !== null) ? leftPanel : undefined;
+	const locationState = JSON.stringify({ ...reportedLocation, side: shownSide });
+	React.useEffect(() => {
+		onLocationChangeRef.current?.({
+			page,
+			patientId: openPatientId ?? undefined,
+			alert: alertPatientId ? { patientId: alertPatientId, consult: alertConsult || undefined } : undefined,
+			state: JSON.parse(locationState) as LocationState,
+		});
+	}, [page, openPatientId, alertPatientId, alertConsult, locationState]);
+	// Each patient whose details open, from a page or stepped to, for the pages' Recently viewed sort.
+	const [viewedAt, setViewedAt] = React.useState<Record<string, string>>({});
+	React.useEffect(() => {
+		if (openPatientId !== null) setViewedAt((current) => ({ ...current, [openPatientId]: new Date().toISOString() }));
+	}, [openPatientId]);
+	// The patients the current page shows, as it last reported them (`setPageList`), tagged with the page.
+	const [pageList, setPageList] = React.useState<{ page: InterceptLivePage; ids: string[] }>({ page, ids: [] });
+	const reportPageList = React.useCallback(
+		(ids: string[]) =>
+			setPageList((current) =>
+				current.page === page && current.ids.join() === ids.join() ? current : { page, ids },
+			),
+		[page],
+	);
+	// A patient opened without a list (an alert, a toast, the live feed, the chat, a shortcut) takes the page's list as it
+	// shows now, so the header's patient list is always there (Nov 3, 2026, user's call; it was only for a patient opened
+	// from a card or a row). A patient the page filters out comes first. Taken once, so the list doesn't reorder under
+	// the clinician; before paint, so the header doesn't jump.
+	React.useLayoutEffect(() => {
+		if (!openPatient || openPatient.list) return;
+		const ids = pageList.page === page ? pageList.ids : [];
+		setOpenPatient({ id: openPatient.id, list: ids.includes(openPatient.id) ? ids : [openPatient.id, ...ids] });
+	}, [openPatient, pageList, page]);
+	// A hospital tab's alert count, clicked on any page: Monitoring, on that tab, with Active alerts on.
+	const [activeAlertsRequest, setActiveAlertsRequest] = React.useState<ActiveAlertsRequest | null>(null);
+	const hasMonitoring = Boolean(pages.Monitoring);
+	// A new message to start (the care team panels' Message): Messages, with the person and patient picked (MSG-025).
+	const [newMessageRequest, setNewMessageRequest] = React.useState<NewMessageRequest | null>(null);
+	const hasMessages = Boolean(pages.Messages);
+	const navigation = React.useMemo<PatientNavigation>(
+		() => ({
+			newMessage: hasMessages
+				? (request) => {
+						setOpenAlert((current) => (current ? { ...current, open: false } : current));
+						setOpenPatient(null);
+						setPage("Messages");
+						setNewMessageRequest((current) => ({ ...request, key: (current?.key ?? 0) + 1 }));
+					}
+				: undefined,
+			newMessageRequest,
+			clearNewMessageRequest: () => setNewMessageRequest(null),
+			showActiveAlerts: hasMonitoring
+				? (hospitalId, patientScope) => {
+						setOpenPatient(null);
+						setPage("Monitoring");
+						if (patientScope) setScope((current) => ({ ...current, monitoring: patientScope }));
+						setActiveAlertsRequest((current) => ({ hospitalId, key: (current?.key ?? 0) + 1 }));
+					}
+				: undefined,
+			activeAlertsRequest,
+			clearActiveAlertsRequest: () => setActiveAlertsRequest(null),
+			openPatient: (patientId, list, options) => {
+				if (!renderPatientDetails) return;
+				setOpenPatient({ id: patientId, list, consult: options?.consult, pathway: options?.pathway, section: options?.section });
+			},
+			// A page of the Sidebar, over whatever is open (a notice's Open Inbox or Open outcomes, Scenario 6), or one a page
+			// opens (Protocols' Virtual Sepsis). A page the layout doesn't build shows its empty state, as from the Sidebar.
+			openPage: (target) => {
+				if (!(target in emptyPages)) return;
+				setOpenAlert((current) => (current ? { ...current, open: false } : current));
+				setOpenPatient(null);
+				setPage(target as InterceptLivePage);
+			},
+			// The alert modal (`renderAlert`), opened at a part of its pathway when asked (a notice's Review referrals: its
+			// Pathway panel at the referrals; the alert's pathway is back since Nov 11, 2026, user's call). Without a modal,
+			// the patient's details, with their Pathway panel there.
+			openAlert: (patientId, alertId, options) => {
+				if (renderAlert)
+					setOpenAlert((current) => ({
+						patientId,
+						alertId,
+						consult: options?.consult,
+						focus: options?.focus,
+						open: true,
+						key: (current?.key ?? 0) + 1,
+					}));
+				else if (renderPatientDetails)
+					setOpenPatient({
+						id: patientId,
+						pathway: options?.focus ? { alertId, focus: options.focus } : undefined,
+					});
+			},
+			askAboutPatient: (patientId, patientName, tags, question = patientOverviewQuestion) => {
+				setChatPatient({ id: patientId, name: patientName, tags });
+				setChatOpener({ id: String(openerCount.current++), question });
+				setChatOpen(true);
+			},
+			askPatientId: chatOpen ? (chatPatient?.id ?? null) : null,
+			closeAsk: () => setChatOpen(false),
+			setScreenPatient: (patient) => {
+				screenPatientRef.current = patient;
+			},
+			setPageList: reportPageList,
+			// Declared below; called only on a click, by then defined. Its setters are stable.
+			startHandoff: () => startHandoff(),
+			alertPatientId,
+			compact: headerCompact,
+			appHeaderHidden,
+			revealAppHeader: () => setHeaderScrollHidden(false),
+			patientOpen: openPatientId !== null,
+			viewedAt,
+			patientHref: locationHref ? (patientId) => locationHref({ page, patientId }) : undefined,
+		}),
+		[
+			locationHref,
+			page,
+			renderPatientDetails,
+			renderAlert,
+			reportPageList,
+			headerCompact,
+			appHeaderHidden,
+			openPatientId,
+			viewedAt,
+			setChatOpen,
+			chatOpen,
+			chatPatient,
+			hasMonitoring,
+			hasMessages,
+			newMessageRequest,
+			pages,
+			activeAlertsRequest,
+			alertPatientId,
+		],
+	);
+	// Fall risk's button (Nov 11, 2026, user's call: the popover's, wherever it shows): the patient's page with the fall
+	// prevention pathway out, from a card or the alert modal (which closes). The patient's page and the alert modal open
+	// it in place instead when they can (`fallPathwayActions` providers of their own).
+	const tagActions = React.useMemo(
+		() =>
+			alerts && renderPatientDetails
+				? fallPathwayActions(alerts, (patientId, alertId) => {
+						setOpenAlert((current) => (current ? { ...current, open: false } : current));
+						setOpenPatient({ id: patientId, pathway: { alertId } });
+					})
+				: () => undefined,
+		[alerts, renderPatientDetails],
+	);
+	const openAlertPatient = (patientId: string) => {
+		setOpenAlert((current) => (current ? { ...current, open: false } : current));
+		if (renderPatientDetails) setOpenPatient({ id: patientId });
+	};
+	const alertView =
+		openAlert && renderAlert
+			? renderAlert(openAlert, {
+					open: openAlert.open,
+					onOpenChange: (open) => setOpenAlert((current) => (current ? { ...current, open } : current)),
+					openPatient: renderPatientDetails ? () => openAlertPatient(openAlert.patientId) : undefined,
+				})
+			: null;
+	// An alert the layout can't show (no detail for it): its patient's details instead, as without `renderAlert`.
+	const alertMissing = Boolean(openAlert?.open && renderAlert && alertView == null);
+	React.useEffect(() => {
+		if (!alertMissing || !openAlert) return;
+		setOpenAlert(null);
+		if (renderPatientDetails) setOpenPatient({ id: openAlert.patientId });
+	}, [alertMissing, openAlert, renderPatientDetails]);
+	const patientView = (() => {
+		if (!openPatient || !renderPatientDetails) return null;
+		const { id, list, consult, pathway, section } = openPatient;
+		const index = list ? list.indexOf(id) : -1;
+		return renderPatientDetails(id, {
+			consult,
+			pathway,
+			section,
+			previousId: index > 0 ? list?.[index - 1] : undefined,
+			nextId: index >= 0 ? list?.[index + 1] : undefined,
+			position: list && index >= 0 ? { index: index + 1, count: list.length } : undefined,
+			list,
+			onSelectPatient: (patientId) => setOpenPatient({ id: patientId, list }),
+		});
+	})();
+	// The browser tab says where it is (Nov 24, 2026, user's call): the patient's name on their page ("Carlson, Linda"),
+	// else the page's ("Monitoring"), with no product name after it, so tabs opened with Cmd+click tell apart at their
+	// narrowest. The title before comes back on unmount.
+	const documentTitle = patientView ? patientView.name : page;
+	// First, so it keeps the title from before the prototype set its own.
+	React.useEffect(() => {
+		const previous = document.title;
+		return () => {
+			document.title = previous;
+		};
+	}, []);
+	React.useEffect(() => {
+		document.title = documentTitle;
+	}, [documentTitle]);
+	// Opening a patient reveals the details (MOTION.md Reveal: a fade and an 8px rise, over 1 s; Oct 31, 2026, user's
+	// call, it was a Glide from the right). Back slides right (Glide): the details leave to the right and the page comes
+	// in from the left. Once per navigation, not on stepping between patients; opacity only under reduced motion.
+	const { prefersReducedMotion } = useMotionPreference();
+	const glideDistance = prefersReducedMotion ? 0 : motionDistance.medium;
+	// Not when the app opens on a patient: only a navigation glides.
+	const mounted = React.useRef(false);
+	React.useEffect(() => {
+		mounted.current = true;
+	}, []);
+	// The name the chat's context shows: the open patient's, or the one Ask in a toast gave while no details are open.
+	const chatPatientName = !chatOpen || !chatPatient
+		? undefined
+		: chatPatient.id === openPatientId
+			? patientView?.name
+			: openPatientId === null
+				? chatPatient.name
+				: undefined;
+	// Their avatar: the open patient's page has it; one from a toast gets their initials in their own tone.
+	const chatPatientAvatar =
+		chatPatientName === undefined || !chatPatient
+			? undefined
+			: chatPatient.id === openPatientId && patientView?.avatar
+				? patientView.avatar
+				: (() => {
+						const [lastName = "", firstName] = chatPatientName.split(", ");
+						return { initials: patientInitials({ lastName, firstName }), tone: toneOf(chatPatient.id, avatarTone(chatPatient.id)) };
+					})();
+	// Their tags, from the same place as the name.
+	const chatPatientTags =
+		chatPatientName === undefined ? undefined : chatPatient?.id === openPatientId ? patientView?.tags : chatPatient?.tags;
+	// The app header's button is filled while the chat is about someone.
+	const chatInPatientContext = chatPatientName !== undefined;
+	React.useEffect(() => {
+		if (!chatOpen) setChatPatient(null);
+	}, [chatOpen]);
+	React.useEffect(() => {
+		if (openPatientId !== null) setChatPatient((current) => (current && current.id !== openPatientId ? null : current));
+	}, [openPatientId]);
+	// The patient list shows only on a patient's page with a list; leaving it closes the list.
+	const patientListOpen = leftPanel === "patients" && Boolean(patientView?.patientList);
+	const { theme, toggleTheme } = useDocumentTheme();
+	// The user's real date and time unless the app pins one. Empty for the first server render (see useCurrentMinute).
+	const currentMinute = useCurrentMinute();
+	const shownClock = clock ?? (currentMinute === null ? "" : formatClock(new Date(currentMinute)));
+	// The shift countdown ticks on the same minute as the clock.
+	const shownUser =
+		shiftEndsAt && currentMinute !== null
+			? { ...user, shiftEnds: formatShiftRemaining(shiftEndsAt, currentMinute) }
+			: user;
+	// Start handoff (PRD Account menu ACM-031): Ask Intercept Live, about no one in particular, asked "/handoff", which
+	// lists the clinician's patients, sickest first, to draft each one's I-PASS handoff.
+	const startHandoff = () => {
+		setChatPatient(null);
+		setChatOpener({ id: String(openerCount.current++), question: "/handoff" });
+		setChatOpen(true);
+	};
+	// The account menu the user's name opens (PRD Account menu).
+	const accountMenu: AppHeaderAccountMenu = {
+		status,
+		onStatusChange: setStatus,
+		workspaces: workspaces.map((id) => ({
+			id,
+			label: id,
+			description: workspaceNav[id].description,
+			tag: workspaceNav[id].tag,
+		})),
+		workspace,
+		onWorkspaceChange: (id) => {
+			const next = id as InterceptLiveWorkspace;
+			setOpenPatient(null);
+			setWorkspace(next);
+			setPage(landingPage(next));
+		},
+		shift: shift ? { ...shift, ends: shownUser.shiftEnds } : undefined,
+		// No Start handoff, Profile & credentials or Sign out in this build: each leaves the Monitoring page.
+		preferences: {
+			theme,
+			onThemeChange: (next) => {
+				if (next !== theme) toggleTheme();
+			},
+			monitoringView: monitorView,
+			onMonitoringViewChange: setMonitorView,
+			alertSounds,
+			onAlertSoundsChange: setAlertSounds,
+		},
+		onOpenShortcuts: openShortcuts,
+		shortcutsKey,
+	};
+
+	if (signedOut) return <SignedOutScreen onSignIn={() => setSignedOut(false)} />;
+
+	return (
+		<LocationStateProvider value={locationStore}>
+		{/* The signed-in clinician, for their avatar on the messages they send in every thread. */}
+		<CurrentUserProvider value={user}>
+		{/* The clinician's own quick requests (saved, and a thread's Add command), offered in every thread for the session. */}
+		<QuickRequestsProvider saved={savedQuickRequests} draft={draftQuickRequest}>
+		<PatientNavigationProvider value={navigation}>
+			{/* Flags' popover buttons, for every TagsPopover in the app: Fall risk's fall prevention pathway. */}
+			<TagsPopoverActionsProvider resolve={tagActions}>
+			{/* A patient's consult (the call, its notetaker, the thread) goes with them between the alert and their page. */}
+			<ConsultSessionProvider>
+			{/* Who may mark a pathway completed or reopen it: the intensivist and the APP (PRD Care plan CPL-022). */}
+			<PathwayCompletionProvider value={canCompletePathways(user.role)}>
+			<PagePreferencesProvider value={pagePreferences}>
+				<PagePanelSlotProvider value={panelSlot}>
+					<PageHidesToastsProvider value={setPanelHidesToasts}>
+						<PatientHeaderActionsProvider value={setPatientHeaderActions}>
+							<div className='flex h-screen bg-background-subtle'>
+								<Sidebar
+									groups={groups}
+									footerItems={footerItems}
+									// On a patient's page no item is active: the page underneath isn't what's on screen (Nov 11, 2026, user's
+									// call). An empty string, not undefined, which would fall back to the Sidebar's own last item.
+									// A page opened from another (Virtual Sepsis from Protocols) keeps its parent current.
+									activeItem={patientView ? "" : navItemOf(page)}
+									onNavigate={(navigateTo) => {
+										setOpenPatient(null);
+										setPage(navigateTo as InterceptLivePage);
+									}}
+									collapsed={sidebarCollapsed}
+									onCollapsedChange={handleSidebarCollapsedChange}
+									className='h-full'
+								/>
+	
+								{/* Global: opens on every page, between the Sidebar and the page. */}
+								<AskInterceptPanel
+									open={chatOpen}
+									onOpenChange={setChatOpen}
+									carded={sidebarCollapsed}
+									width={chatWidth}
+									onWidthChange={setChatWidth}
+									context={{
+										page,
+										patientName: chatPatientName,
+										patientAvatar: chatPatientAvatar,
+										patientTags: chatPatientTags,
+										openPatientId: openPatientId ?? undefined,
+										shiftEndsAt,
+									}}
+									respond={askIntercept}
+									notice={askInterceptNotice}
+									onRemovePatientContext={chatInPatientContext ? () => setChatPatient(null) : undefined}
+									opener={chatOpener}
+									onOpenPatient={renderPatientDetails ? (patientId) => navigation.openPatient(patientId) : undefined}
+									onOpenAlert={renderAlert ? (patientId, alertId) => navigation.openAlert(patientId, alertId) : undefined}
+								/>
+	
+								{/* On a patient's page: the list they were opened from, else the page's, to switch patient (PRD PD-015). */}
+								{patientView?.patientList && openPatient ? (
+									<CensusListPanel
+										open={patientListOpen}
+										onOpenChange={(open) => setLeftPanel(open ? "patients" : null)}
+										carded={sidebarCollapsed}
+										width={patientListWidth}
+										onWidthChange={setPatientListWidth}
+										patients={patientView.patientList}
+										currentId={openPatient.id}
+										onSelectPatient={(patientId) => setOpenPatient({ id: patientId, list: openPatient.list })}
+										patientHref={locationHref ? (patientId) => locationHref({ page, patientId }) : undefined}
+									/>
+								) : null}
+	
+								{/* With the rail collapsed, the canvas sits on the page as a card: 16px left radius and Figma's raw canvas shadow
+								    (0 0 26px; 16% since Nov 4, 2026, user's call, Figma 8%; no effect style yet). Expanded, it meets the white rail flush. Both change with the rail's
+								    width. `relative` puts the canvas above the Sidebar (itself `relative`), so the shadow falls over the rail
+								    instead of under it. layoutScroll: the cards' layout animations measure against this scroll container, so they
+								    stay right when it's scrolled. */}
+								<motion.div
+									ref={canvasRef}
+									layoutScroll
+									className={cn(
+										"relative flex min-w-0 flex-1 flex-col overflow-y-auto bg-background transition-[border-radius,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+										// With a left panel open the panel takes the card edge, and the canvas keeps its shadow plus a 1px `border` on its
+										// left, a divider that still shows in dark mode, where the shadow doesn't (Intercept-Live "Chat open").
+										chatOpen || patientListOpen
+											? "rounded-none border-l border-border shadow-[0_0_26px_0_oklch(0_0_0/16%)]"
+											: sidebarCollapsed
+												? "rounded-l-2xl shadow-[0_0_26px_0_oklch(0_0_0/16%)]"
+												: "rounded-none shadow-none",
+									)}
+								>
+									{/* A direct child of the canvas, so it can stay stuck for the whole scroll (sticky can't leave its parent). On
+									    a patient's details, the patient variant: a breadcrumb back to the page, and the patient's actions. */}
+									{patientView ? (
+										<AppHeader
+											variant='patient'
+											sourcePage={page}
+											patientName={patientView.name}
+											onBack={() => setOpenPatient(null)}
+											// Opens the chat about this patient (or makes an open chat about them) with their Quick overview, as Ask in a
+											// toast does: a conversation about anyone else is cleared first (Nov 4, 2026, user's call: it kept the last
+											// patient's overview under this one's chip). Pressed again, closes it.
+											onToggleAskIntercept={() => {
+												if (chatInPatientContext) setChatOpen(false);
+												else {
+													if (openPatientId !== null) {
+														setChatPatient({ id: openPatientId });
+														setChatOpener({ id: String(openerCount.current++), question: patientOverviewQuestion });
+													}
+													setChatOpen(true);
+												}
+											}}
+											askInterceptOpen={chatOpen}
+											// Always: a patient opened from an alert gets the page's list (Nov 3, 2026, user's call).
+											onTogglePatientList={patientView.patientList ? () => toggleLeftPanel("patients") : undefined}
+											patientListOpen={patientListOpen}
+											{...patientView.headerActions}
+											{...appHeaderActions}
+											careTeamPanel={
+												patientView.careTeam?.length
+													? {
+															groups: withCareTeamActions(patientView.careTeam, {
+																...patientView.headerActions,
+																...patientHeaderActions,
+																// Intercept's team: the huddle call, about this patient (CTM-041).
+																onHuddleMember: (member) =>
+																	startHuddle(
+																		{
+																			name: member.name,
+																			role: member.role,
+																			initials: member.initials,
+																			src: member.photo,
+																			tone: member.tone,
+																			presence: member.presence,
+																		},
+																		openPatientId
+																			? {
+																					id: openPatientId,
+																					name: patientView.name,
+																					location: patientView.patientList?.find(
+																						(entry) => entry.id === openPatientId,
+																					)?.location,
+																					...patientView.avatar,
+																				}
+																			: undefined,
+																	),
+																// Everyone but the bedside nurse: a new message to them about this patient (MSG-025).
+																onMessageMember: navigation.newMessage
+																	? (member, organization) =>
+																			navigation.newMessage?.({
+																				to: newMessageRecipient(member, organization),
+																				patientId: openPatientId ?? undefined,
+																			})
+																	: undefined,
+															}),
+														}
+													: undefined
+											}
+											compact={headerCompact}
+											theme={theme}
+											onToggleTheme={toggleTheme}
+											// Slid away while the page scrolls down; Tab into it brings it back, so focus is never off screen.
+											onFocusCapture={() => setHeaderScrollHidden(false)}
+											className={headerClassName(headerCompact, { hidden: appHeaderHidden, shadow: false })}
+										/>
+									) : (
+										<AppHeader
+											clock={shownClock}
+											user={shownUser}
+											accountMenu={accountMenu}
+											team={team}
+											careTeamPanel={
+												team.length
+													? { groups: teamOnShiftGroups(team, onTeamAction, navigation.newMessage, startHuddle) }
+													: undefined
+											}
+											compact={headerCompact}
+											theme={theme}
+											onToggleTheme={toggleTheme}
+											className={headerClassName(headerCompact)}
+										/>
+									)}
+	
+									{/* Under an open patient the page stays mounted, hidden, so its filters, sort and scroll are as they were on
+									    Back (PRD PD-AC-04). Its side panel hides with it (no slot) and comes back open if it was. It leaves at once
+									    and glides back in on Back. */}
+									<motion.div
+										initial={false}
+										animate={
+											patientView
+												? { opacity: 0, x: -glideDistance, transition: { duration: 0 } }
+												: { opacity: 1, x: 0, transition: enterTransition }
+										}
+										className={cn("flex min-w-0 flex-1 flex-col", patientView && "hidden")}
+									>
+										<PagePanelSlotProvider value={patientView ? null : panelSlot}>
+											{pages[page] ?? (
+												// A page this layout doesn't build: its title, and an empty state centered, both ways, in the page area
+												// below the header.
+												<main className='relative flex flex-1 flex-col p-6'>
+													<Typography as='h1' size='2xl' weight='bold'>
+														{page}
+													</Typography>
+													<EmptyState
+														className='absolute inset-0 px-6'
+														title={emptyPages[page].title}
+														description={emptyPages[page].description}
+													/>
+												</main>
+											)}
+										</PagePanelSlotProvider>
+									</motion.div>
+									{/* popLayout: on Back the leaving details are taken out of the flow (over the page) while they slide out, so
+									    the page takes its place at once and comes in beside them. */}
+									<AnimatePresence mode='popLayout' initial={false}>
+										{patientView ? (
+											<motion.div
+												key='details'
+												variants={prefersReducedMotion ? fadeVariants : detailsRevealVariants}
+												initial={mounted.current ? "initial" : false}
+												animate='animate'
+												exit='exit'
+												className='flex min-w-0 flex-1 flex-col'
+											>
+												{patientView.content}
+											</motion.div>
+										) : null}
+									</AnimatePresence>
+								</motion.div>
+	
+								{/* The current page's side panel (PagePanel) lands here, between the canvas and the screen's right edge.
+								    `contents`, so the panel is a flex item of this row. */}
+								<div ref={setPanelSlot} className='contents' />
+							</div>
+							{children}
+							{alertView ? (
+								<React.Fragment key={openAlert?.key}>{alertView}</React.Fragment>
+							) : null}
+							{/* The app's one toast region: alert toasts and any other message. Hidden while the alert modal or a patient's
+							    page is open, so a toast never covers them, and while the live feed is open, which already lists every
+							    alert; they come back, with any that arrived meanwhile, when it closes. */}
+							<KeyboardShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+							<SignOutDialog
+								open={signOutOpen}
+								onOpenChange={setSignOutOpen}
+								onStartHandoff={startHandoff}
+								onSignOut={() => setSignedOut(true)}
+							/>
+							{huddle ? (
+								<HuddleCall
+									invite={huddle.invite}
+									team={team.map(huddlePerson)}
+									minimized={huddle.minimized}
+									onMinimizedChange={(minimized) => setHuddle((current) => current && { ...current, minimized })}
+									onEnd={() => setHuddle(null)}
+									onAdd={(person) => onTeamAction?.("huddle", { name: person.name, role: person.role })}
+									onChat={
+										navigation.newMessage
+											? (person, patient) =>
+													navigation.newMessage?.({ to: newMessageRecipient(person), patientId: patient?.id })
+											: undefined
+									}
+									// Past the sidebar: its rail (64px) or the open sidebar (280px), and 16px.
+									miniLeft={sidebarCollapsed ? 80 : 296}
+								/>
+							) : null}
+							<Toaster
+								hidden={Boolean(
+									(openAlert?.open && alertView) || patientView || panelsHidingToasts > 0 || (huddle && !huddle.minimized),
+								)}
+								// A dragged paused notice goes back to its place on another page or patient (Nov 25, 2026, user's call).
+								noticeResetKey={`${page}:${openPatient?.id ?? ""}`}
+							/>
+						</PatientHeaderActionsProvider>
+					</PageHidesToastsProvider>
+				</PagePanelSlotProvider>
+			</PagePreferencesProvider>
+			</PathwayCompletionProvider>
+			</ConsultSessionProvider>
+			</TagsPopoverActionsProvider>
+		</PatientNavigationProvider>
+		</QuickRequestsProvider>
+		</CurrentUserProvider>
+		</LocationStateProvider>
+	);
+}
+
+export {
+	InterceptLive,
+	interceptLivePages,
+	type AlertControls,
+	type InterceptLivePage,
+	type InterceptLiveProps,
+	type OpenAlert,
+	type OpenPatient,
+	type PatientDetailsView,
+	type PatientPathwayTarget,
+	type PatientStepper,
+	type PrototypeShortcut,
+	type TeamOnShiftAction,
+	type TeamOnShiftPerson,
+};

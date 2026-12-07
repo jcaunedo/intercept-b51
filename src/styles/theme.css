@@ -1,0 +1,1235 @@
+/* Tokens synced from the intercept.ds Figma file, "intercept" (:root) and
+   "intercept-dark" (.dark) modes. DESIGN.md → "Figma → theme.css token map"
+   lists the Figma variable behind every token and the decisions behind the
+   mapping. Same token names as archie-ucl, from when both synced archielabs.ds. */
+
+@theme inline {
+	/* Each `--color-<name>: var(--<name>)` below gives a token its Tailwind utilities (`bg-<name>`, `text-<name>`,
+	   `border-<name>`…). What a token is for is written where it's declared, under "Semantic: intercept mode". */
+
+	/* shadcn roles */
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-overlay: var(--overlay);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-destructive-foreground: var(--destructive-foreground);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+
+	/* Surfaces, text and lines beyond shadcn's set */
+	--color-on-foreground: var(--on-foreground);
+	--color-foreground-subtle: var(--foreground-subtle);
+	--color-background-subtle: var(--background-subtle);
+	--color-background-soft: var(--background-soft);
+	--color-background-defined: var(--background-defined);
+	--color-card-subtle: var(--card-subtle);
+	--color-card-muted: var(--card-muted);
+	--color-card-defined: var(--card-defined);
+	--color-border-subtle: var(--border-subtle);
+	--color-border-muted: var(--border-muted);
+	--color-border-defined: var(--border-defined);
+	--color-border-prominent: var(--border-prominent);
+	--color-modal: var(--modal);
+	--color-input-disabled: var(--input-disabled);
+	--color-input-ring: var(--input-ring);
+	--color-ring-outside: var(--ring-outside);
+
+	/* Icons */
+	--color-icon: var(--icon);
+	--color-icon-muted: var(--icon-muted);
+	--color-icon-subtle: var(--icon-subtle);
+	--color-icon-brand: var(--icon-brand);
+	--color-icon-on-brand: var(--icon-on-brand);
+
+	/* Tones */
+	--color-brand: var(--brand);
+	--color-brand-foreground: var(--brand-foreground);
+	--color-brand-subtle: var(--brand-subtle);
+	--color-brand-muted: var(--brand-muted);
+	--color-brand-defined: var(--brand-defined);
+	--color-brand-prominent: var(--brand-prominent);
+	--color-brand-strong: var(--brand-strong);
+	--color-tone-accent: var(--tone-accent);
+	--color-tone-accent-foreground: var(--tone-accent-foreground);
+	--color-tone-accent-subtle: var(--tone-accent-subtle);
+	--color-tone-accent-muted: var(--tone-accent-muted);
+	--color-tone-accent-defined: var(--tone-accent-defined);
+	--color-tone-accent-prominent: var(--tone-accent-prominent);
+	--color-tone-accent-strong: var(--tone-accent-strong);
+	--color-emphasis: var(--emphasis);
+	--color-emphasis-foreground: var(--emphasis-foreground);
+	--color-emphasis-subtle: var(--emphasis-subtle);
+	--color-emphasis-muted: var(--emphasis-muted);
+	--color-emphasis-defined: var(--emphasis-defined);
+	--color-emphasis-prominent: var(--emphasis-prominent);
+	--color-emphasis-strong: var(--emphasis-strong);
+	--color-neutral: var(--neutral);
+	--color-neutral-foreground: var(--neutral-foreground);
+	--color-neutral-subtle: var(--neutral-subtle);
+	--color-neutral-muted: var(--neutral-muted);
+	--color-neutral-defined: var(--neutral-defined);
+	--color-neutral-prominent: var(--neutral-prominent);
+	--color-neutral-strong: var(--neutral-strong);
+	--color-neutral-hover: var(--neutral-hover);
+	--color-info: var(--info);
+	--color-info-subtle: var(--info-subtle);
+	--color-info-muted: var(--info-muted);
+	--color-info-emphasis: var(--info-emphasis);
+	--color-info-strong: var(--info-strong);
+	--color-success: var(--success);
+	--color-success-subtle: var(--success-subtle);
+	--color-success-muted: var(--success-muted);
+	--color-success-emphasis: var(--success-emphasis);
+	--color-success-strong: var(--success-strong);
+	--color-success-prominent: var(--success-prominent);
+	--color-success-glow: var(--success-glow);
+	--color-success-halo: var(--success-halo);
+	--color-presence-away: var(--presence-away);
+	--color-warning: var(--warning);
+	--color-warning-subtle: var(--warning-subtle);
+	--color-warning-muted: var(--warning-muted);
+	--color-warning-defined: var(--warning-defined);
+	--color-warning-emphasis: var(--warning-emphasis);
+	--color-warning-strong: var(--warning-strong);
+	--color-destructive-subtle: var(--destructive-subtle);
+	--color-destructive-muted: var(--destructive-muted);
+	--color-destructive-emphasis: var(--destructive-emphasis);
+	--color-destructive-strong: var(--destructive-strong);
+	--color-danger: var(--danger);
+	--color-danger-subtle: var(--danger-subtle);
+	--color-danger-muted: var(--danger-muted);
+	--color-danger-emphasis: var(--danger-emphasis);
+	--color-danger-strong: var(--danger-strong);
+
+	/* Decorative, gradients, the AI mark and code blocks */
+	--color-decorative-1: var(--decorative-1);
+	--color-linear-1a: var(--linear-1a);
+	--color-linear-1b: var(--linear-1b);
+	--color-ai-icon: var(--ai-icon);
+	--color-code-green: var(--code-green);
+	--color-code-blue: var(--code-blue);
+	--color-code-pink: var(--code-pink);
+	--color-code-yellow: var(--code-yellow);
+	--color-code-white: var(--code-white);
+	--color-code-gray: var(--code-gray);
+
+	/* Bedside camera (a consult's video tile) */
+	--color-camera-background: var(--camera-background);
+	--color-camera-chip: var(--camera-chip);
+	--color-camera-foreground: var(--camera-foreground);
+	--color-camera-muted: var(--camera-muted);
+	--color-camera-live: var(--camera-live);
+
+	/* States */
+	--color-link: var(--link);
+	--color-active: var(--active);
+	--color-active-alt: var(--active-alt);
+	--color-highlight: var(--highlight);
+	--color-disabled: var(--disabled);
+	--color-veil: var(--veil);
+	--color-veil-soft: var(--veil-soft);
+
+	/* Charts */
+	--color-chart-1: var(--chart-1);
+	--color-chart-2: var(--chart-2);
+	--color-chart-3: var(--chart-3);
+	--color-chart-4: var(--chart-4);
+	--color-chart-5: var(--chart-5);
+
+	/* Sidebar */
+	--color-sidebar: var(--sidebar);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar-foreground-active: var(--sidebar-foreground-active);
+	--color-sidebar-icon: var(--sidebar-icon);
+	--color-sidebar-icon-active: var(--sidebar-icon-active);
+	--color-sidebar-hover: var(--sidebar-hover);
+	--color-sidebar-active: var(--sidebar-active);
+
+	/* Badge tones */
+	--color-badge-blue: var(--badge-blue);
+	--color-badge-blue-foreground: var(--badge-blue-foreground);
+	--color-badge-green: var(--badge-green);
+	--color-badge-green-foreground: var(--badge-green-foreground);
+	--color-badge-green-muted: var(--badge-green-muted);
+	--color-badge-green-hover: var(--badge-green-hover);
+	--color-badge-sky: var(--badge-sky);
+	--color-badge-sky-foreground: var(--badge-sky-foreground);
+	--color-badge-purple: var(--badge-purple);
+	--color-badge-purple-foreground: var(--badge-purple-foreground);
+	--color-badge-red: var(--badge-red);
+	--color-badge-red-foreground: var(--badge-red-foreground);
+	--color-badge-pink: var(--badge-pink);
+	--color-badge-pink-foreground: var(--badge-pink-foreground);
+	--color-badge-yellow: var(--badge-yellow);
+	--color-badge-yellow-foreground: var(--badge-yellow-foreground);
+	--color-badge-amber: var(--badge-amber);
+	--color-badge-amber-foreground: var(--badge-amber-foreground);
+	--color-inbox-unread: var(--inbox-unread);
+	--color-chat-bubble: var(--chat-bubble);
+	--color-avatar-1: var(--avatar-1);
+	--color-avatar-2: var(--avatar-2);
+	--color-avatar-3: var(--avatar-3);
+	--color-avatar-4: var(--avatar-4);
+	--color-avatar-5: var(--avatar-5);
+	--color-avatar-6: var(--avatar-6);
+	--color-avatar-7: var(--avatar-7);
+	--color-avatar-8: var(--avatar-8);
+	--color-avatar-9: var(--avatar-9);
+	--color-avatar-10: var(--avatar-10);
+
+	/* Alert severity */
+	--color-severity-critical: var(--severity-critical);
+	--color-severity-high: var(--severity-high);
+	--color-severity-medium: var(--severity-medium);
+	--color-severity-low: var(--severity-low);
+	--color-severity-resolved: var(--severity-resolved);
+	--color-severity-message: var(--severity-message);
+	--color-severity-on-message: var(--severity-on-message);
+	--color-severity-foreground: var(--severity-foreground);
+	--color-severity-critical-subtle: var(--severity-critical-subtle);
+	--color-severity-critical-muted: var(--severity-critical-muted);
+	--color-severity-critical-defined: var(--severity-critical-defined);
+	--color-severity-critical-prominent: var(--severity-critical-prominent);
+	--color-severity-critical-strong: var(--severity-critical-strong);
+	--color-severity-high-subtle: var(--severity-high-subtle);
+	--color-severity-high-muted: var(--severity-high-muted);
+	--color-severity-high-defined: var(--severity-high-defined);
+	--color-severity-high-prominent: var(--severity-high-prominent);
+	--color-severity-high-strong: var(--severity-high-strong);
+	--color-severity-medium-subtle: var(--severity-medium-subtle);
+	--color-severity-medium-muted: var(--severity-medium-muted);
+	--color-severity-medium-defined: var(--severity-medium-defined);
+	--color-severity-medium-prominent: var(--severity-medium-prominent);
+	--color-severity-medium-strong: var(--severity-medium-strong);
+	--color-severity-low-subtle: var(--severity-low-subtle);
+	--color-severity-low-muted: var(--severity-low-muted);
+	--color-severity-low-defined: var(--severity-low-defined);
+	--color-severity-low-prominent: var(--severity-low-prominent);
+	--color-severity-low-strong: var(--severity-low-strong);
+	--color-monitor: var(--monitor);
+	--color-monitor-grid: var(--monitor-grid);
+	--color-monitor-foreground: var(--monitor-foreground);
+	--color-monitor-ecg: var(--monitor-ecg);
+	--color-monitor-spo2: var(--monitor-spo2);
+	--color-monitor-abp: var(--monitor-abp);
+	--color-monitor-resp: var(--monitor-resp);
+	--color-monitor-ecg-ink: var(--monitor-ecg-ink);
+	--color-monitor-spo2-ink: var(--monitor-spo2-ink);
+	--color-monitor-abp-ink: var(--monitor-abp-ink);
+	--color-monitor-resp-ink: var(--monitor-resp-ink);
+	--color-device-alarm-high: var(--device-alarm-high);
+	--color-device-alarm-high-foreground: var(--device-alarm-high-foreground);
+	--color-device-alarm-medium: var(--device-alarm-medium);
+	--color-device-alarm-medium-foreground: var(--device-alarm-medium-foreground);
+	--color-device-alarm-low: var(--device-alarm-low);
+	--color-device-alarm-low-foreground: var(--device-alarm-low-foreground);
+
+	/* Radii. `rounded-sm`, `-md` and `-lg` derive from --radius (4, 6 and 8px), for controls and small surfaces. The
+	   named ones after them are each component's own radius: use the one named after what's being rounded
+	   (`rounded-card`, `rounded-input`, `rounded-button-<size>`). */
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-lg: var(--radius);
+	/* Component radii that differ from --radius in intercept mode (DESIGN.md "Figma → theme.css token map"). */
+	--radius-input: 0.625rem; /* radius/input: 10px */
+	--radius-menu: 1rem; /* radius/menu/container: 16px */
+	--radius-card: 1rem; /* radius/card: 16px */
+	--radius-button-md: 0.75rem; /* radius/button/lg → radius/3: 12px, the 36px button (Figma's lg · 36 is UCL's md) */
+	--radius-avatar-lg: 1.25rem; /* 20px, the Patient Header's 64px avatar (raw in intercept.ds, no variable yet) */
+	/* The rest of intercept.ds's semantic radii (Dec 3, 2026: every Figma variable has a token). Button radii are named
+	   by UCL's sizes, which sit one Figma size up (DESIGN.md "Figma → theme.css token map"); Figma's sm · 28 has no UCL
+	   size, so it keeps its height in the name. */
+	--radius-button-xs: 0.5rem; /* radius/button/xs: 8px, the 24px button */
+	--radius-button-28: 0.625rem; /* radius/button/sm: 10px, Figma's 28px button */
+	--radius-button-sm: 0.75rem; /* radius/button/md: 12px, the 32px button */
+	--radius-button-lg: 0.75rem; /* radius/button/xl: 12px, the 40px button */
+	--radius-avatar-square: 0.75rem; /* radius/avatar-square: 12px */
+	--radius-modal: 1rem; /* radius/modal: 16px */
+	--radius-menu-item: 0.5rem; /* radius/menu/item: 8px */
+	--radius-badge: 999px; /* radius/badge */
+	--radius-pill: 999px; /* radius/pill, and radius/pill/xs … lg */
+	--radius-pill-xs: 999px;
+	--radius-pill-sm: 999px;
+	--radius-pill-md: 999px;
+	--radius-pill-lg: 999px;
+	--radius-chip-xs: 999px; /* radius/chip/xs … lg */
+	--radius-chip-sm: 999px;
+	--radius-chip-md: 999px;
+	--radius-chip-lg: 999px;
+
+	/* Elevation, from intercept.ds's effect styles shadow-xs … shadow-2xl: xs on controls (inputs, outline buttons,
+	   checkboxes), sm on cards at rest, lg on a card lifted on hover, xl on menus and lists that open, 2xl on popovers
+	   and dialogs. No component uses md yet. */
+	--shadow-xs: 0 1px 2px 0 var(--shadow-color-sm);
+	--shadow-sm: 0 2px 4px 0 var(--shadow-color-sm);
+	--shadow-md: 0 2px 4px -2px var(--shadow-color-md), 0 2px 4px 1px var(--shadow-color-sm);
+	--shadow-lg: 0 10px 16px 0 var(--shadow-color-sm), 0 3px 8px 0 var(--shadow-color-sm);
+	--shadow-xl: 0 8px 10px -6px var(--shadow-color-md), 0 6px 17px 0 var(--shadow-color-md);
+	--shadow-2xl: 0 16px 50px -12px var(--shadow-color-lg);
+	/* shadow/card: a soft, wide lift. No component uses it yet. */
+	--shadow-card: 0 4px 30px 0 oklch(0 0 0 / 8%);
+	/* A right-hand Sheet's shadow, cast left over the page (Intercept-Live Filter example `205:6104`; a raw effect there,
+	   no effect style yet). */
+	--shadow-sheet: -16px 0 122px 0 oklch(0 0 0 / 18%);
+	/* A toast floating over the page (Sonner, AlertToast): a tight contact shadow and a wide soft one, so a stack reads
+	   as layers. From the shadow colors, so it deepens in dark mode. No effect style in Figma yet. */
+	--shadow-toast: 0 1px 2px 0 var(--shadow-color-sm), 0 8px 20px -6px var(--shadow-color-md),
+		0 20px 48px -12px var(--shadow-color-lg);
+}
+
+/* ---------- Breakpoints ----------
+   Each breakpoint's layout covers widths up to and including its frame width
+   (sm 640, md 768, lg 1024, xl 1280, 2xl 1536, 2.5xl 1728, 3xl 1920, 3.5xl 2048,
+   4xl 2560, 5xl 2880, 6xl 3200, 7xl 3440 ultrawide, 8xl 3840 4K): the lg frame at
+   exactly 1024px gets the "lg and below" layout. So each Tailwind breakpoint
+   starts 1px past its frame width: `lg:` = above 1024, `max-lg:` = 1024 and
+   below. Shipped to consumers, so their own `sm:`–`8xl:` classes follow the
+   same boundaries. Keep in sync with `src/lib/breakpoints.ts` (for JS media
+   queries). See DESIGN.md "Breakpoints include their own width".
+   `2.5xl` and `3.5xl` need their dot escaped in the key: `--breakpoint-2_5xl`
+   would only generate `max-2.5xl:`, not `2.5xl:`. */
+@theme {
+	--breakpoint-sm: 641px;
+	--breakpoint-md: 769px;
+	--breakpoint-lg: 1025px;
+	--breakpoint-xl: 1281px;
+	--breakpoint-2xl: 1537px;
+	--breakpoint-2\.5xl: 1729px;
+	--breakpoint-3xl: 1921px;
+	--breakpoint-3\.5xl: 2049px;
+	--breakpoint-4xl: 2561px;
+	--breakpoint-5xl: 2881px;
+	--breakpoint-6xl: 3201px;
+	--breakpoint-7xl: 3441px;
+	--breakpoint-8xl: 3841px;
+}
+
+/* ---------- Typography ----------
+   Fonts: `font-family/bodytext` → --font-sans, `font-family/headline` →
+   --font-display (`Typography` 2xl and up), `font-family/code` →
+   --font-mono. Non-inline `@theme`, so the variables reach `:root` and
+   --font-sans feeds the base font. Tokens only: UCL doesn't load the webfonts
+   (Storybook loads them in `.storybook/preview-head.html`, apps load them
+   themselves). Sizes and paired line heights: `font-size/*` and
+   `line-height/*`. Font weights (`font-weight/*`, intercept mode) are 300–900,
+   Tailwind's defaults, so they aren't redefined. No letter spacing at any size. */
+@theme {
+	--font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+	--font-display: "Figtree", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+	--font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+	/* Type sizes, each with its line height (`--text-<size>--line-height`): Tailwind's `text-<size>` sets both. xs to
+	   xl are for text in the interface; 2xl and up are headings, set in --font-display. */
+	/* font-size/xxs, paired with line-height/xxxs (both 11px). No text style uses them yet. */
+	--text-xxs: 0.6875rem;
+	--text-xxs--line-height: 0.6875rem;
+	--text-xs: 0.75rem;
+	--text-xs--line-height: 1.125rem;
+	--text-sm: 0.875rem;
+	--text-sm--line-height: 1.25rem;
+	--text-base: 1rem;
+	--text-base--line-height: 1.5rem;
+	--text-lg: 1.125rem;
+	--text-lg--line-height: 1.625rem;
+	--text-xl: 1.25rem;
+	--text-xl--line-height: 1.75rem;
+	--text-2xl: 1.5rem;
+	--text-2xl--line-height: 2rem;
+	--text-3xl: 1.875rem;
+	--text-3xl--line-height: 2.25rem;
+	--text-4xl: 2.25rem;
+	--text-4xl--line-height: 3.375rem;
+	--text-5xl: 3rem;
+	--text-5xl--line-height: 4rem;
+	--text-6xl: 4rem;
+	--text-6xl--line-height: 6rem;
+	--text-7xl: 5rem;
+	--text-7xl--line-height: 7.5rem;
+}
+
+:root {
+	/* The base radius, 8px (radius/default): `rounded-lg`, and what `rounded-sm` and `rounded-md` derive from. */
+	--radius: 0.5rem;
+
+	/* ---------- Primitives ("primitives" collection) ----------
+	   Raw values: white and black, then one run per palette, 50 (lightest) to 950 (darkest). They have no Tailwind
+	   utility and no component uses them directly: use the semantic tokens under "Semantic: intercept mode", which
+	   point at these and change with the mode. */
+	--white: oklch(1 0 0);
+	--black: oklch(0 0 0);
+
+	/* gray: the light mode's surfaces, text, borders and icons, and the neutral tone. */
+	--gray-50: oklch(0.973 0.002 247.84);
+	--gray-100: oklch(0.951 0.005 258.32);
+	--gray-200: oklch(0.912 0.006 264.53);
+	--gray-300: oklch(0.84 0.011 256.7);
+	--gray-400: oklch(0.707 0.016 260.72); /* #9ba1ab */
+	--gray-500: oklch(0.537 0.015 262.34); /* #696e77 */
+	--gray-600: oklch(0.411 0.015 259.82); /* #464b53 */
+	--gray-700: oklch(0.354 0.018 258.37); /* #363c45 */
+	--gray-800: oklch(0.291 0.022 259.36); /* #252c37 */
+	--gray-900: oklch(0.247 0.025 263.97);
+	--gray-950: oklch(0.185 0.035 265.25);
+
+	/* graphite: gray's lightness steps (as they were before the Dec 3, 2026 gray sync) at a quarter of its chroma, a
+	   near-neutral gray for intercept-dark surfaces. */
+	--graphite-50: oklch(0.973 0.0005 247.84);
+	--graphite-100: oklch(0.951 0.0013 258.32);
+	--graphite-200: oklch(0.912 0.0015 264.53);
+	--graphite-300: oklch(0.84 0.0027 256.7);
+	--graphite-400: oklch(0.707 0.0045 259.42);
+	--graphite-500: oklch(0.541 0.0057 264.36);
+	--graphite-600: oklch(0.436 0.0055 258.37);
+	--graphite-700: oklch(0.334 0.004 255.63);
+	--graphite-800: oklch(0.282 0.0055 254.18);
+	--graphite-900: oklch(0.247 0.0063 263.97);
+	--graphite-950: oklch(0.185 0.0088 265.25);
+
+	/* catalina: the focus ring and its halo, text links and the first chart series. */
+	--catalina-50: oklch(0.961 0.018 269.09);
+	--catalina-100: oklch(0.929 0.034 271.04);
+	--catalina-200: oklch(0.859 0.069 270.49);
+	--catalina-300: oklch(0.765 0.119 269.23);
+	--catalina-400: oklch(0.651 0.166 268.78);
+	--catalina-500: oklch(0.539 0.196 268);
+	--catalina-600: oklch(0.46 0.2 266.17);
+	--catalina-700: oklch(0.39 0.182 265.22);
+	--catalina-800: oklch(0.319 0.162 264.9);
+	--catalina-900: oklch(0.265 0.12 265.26);
+	--catalina-950: oklch(0.189 0.076 266.45);
+
+	/* elf: the tone-accent steps (teal) and the second chart series. */
+	--elf-50: oklch(0.98 0.016 196.9);
+	--elf-100: oklch(0.946 0.036 198.68);
+	--elf-200: oklch(0.892 0.065 199.65);
+	--elf-300: oklch(0.822 0.097 200.41);
+	--elf-400: oklch(0.737 0.115 201.48);
+	--elf-500: oklch(0.628 0.105 201.38);
+	--elf-600: oklch(0.535 0.09 202.88);
+	--elf-700: oklch(0.457 0.075 204.84);
+	--elf-800: oklch(0.386 0.061 206.12);
+	--elf-900: oklch(0.328 0.05 207.3);
+	--elf-950: oklch(0.24 0.037 210.16);
+
+	/* corn: the emphasis steps (yellow), the Yellow badge and the fifth chart series. */
+	--corn-50: oklch(0.987 0.021 95.28);
+	--corn-100: oklch(0.962 0.064 95.9);
+	--corn-200: oklch(0.928 0.117 95.47);
+	--corn-300: oklch(0.886 0.157 91.66);
+	--corn-400: oklch(0.826 0.168 89.49);
+	--corn-500: oklch(0.743 0.152 85.98);
+	--corn-600: oklch(0.635 0.131 81.73);
+	--corn-700: oklch(0.521 0.107 77.65);
+	--corn-800: oklch(0.448 0.09 74.06);
+	--corn-900: oklch(0.397 0.077 71.83);
+	--corn-950: oklch(0.27 0.053 68.66);
+
+	/* info: the info tone's steps, the blue for information that isn't an alert. */
+	--info-50: oklch(0.983 0.009 247.91); /* #f5faff */
+	--info-100: oklch(0.933 0.023 246.04); /* #ddebf8 */
+	--info-200: oklch(0.811 0.066 246.56);
+	--info-300: oklch(0.703 0.108 247.66);
+	--info-400: oklch(0.61 0.142 249.79);
+	--info-500: oklch(0.563 0.159 251);
+	--info-600: oklch(0.525 0.172 254.89);
+	--info-700: oklch(0.451 0.145 254.37);
+	--info-800: oklch(0.369 0.115 253.45);
+	--info-900: oklch(0.286 0.084 251.24);
+	--info-950: oklch(0.214 0.059 249.31);
+
+	/* success: the success tone's steps, and a resolved alert's color. */
+	--success-50: oklch(0.959 0.021 158.59);
+	--success-100: oklch(0.917 0.045 157.49);
+	--success-200: oklch(0.836 0.089 156.01);
+	--success-300: oklch(0.759 0.131 153.95);
+	--success-400: oklch(0.69 0.166 151.03);
+	--success-500: oklch(0.657 0.178 150.15);
+	--success-600: oklch(0.636 0.181 148.68);
+	--success-700: oklch(0.541 0.153 148.98);
+	--success-800: oklch(0.44 0.122 149.62);
+	--success-900: oklch(0.335 0.091 150.79);
+	--success-950: oklch(0.246 0.064 152.85);
+
+	/* warning: the warning tone's base (500), which is also the Medium severity. The tone's other steps come from
+	   amber. */
+	--warning-50: oklch(0.963 0.019 60.17);
+	--warning-100: oklch(0.912 0.048 65.13);
+	--warning-200: oklch(0.859 0.076 61.35);
+	--warning-300: oklch(0.798 0.113 64.11);
+	--warning-400: oklch(0.733 0.148 61.19);
+	--warning-500: oklch(0.706 0.179 53.13); /* #f37a00 */
+	--warning-600: oklch(0.67 0.166 55.1);
+	--warning-700: oklch(0.569 0.141 55.12);
+	--warning-800: oklch(0.464 0.113 56.39);
+	--warning-900: oklch(0.352 0.083 58.84);
+	--warning-950: oklch(0.267 0.061 63.27);
+
+	/* destructive: the destructive and danger tones' steps, and the bedside camera's live mark. */
+	--destructive-50: oklch(0.942 0.023 17.57);
+	--destructive-100: oklch(0.88 0.046 18.07);
+	--destructive-200: oklch(0.759 0.093 19.45);
+	--destructive-300: oklch(0.645 0.142 21.81);
+	--destructive-400: oklch(0.549 0.184 25.69);
+	--destructive-500: oklch(0.534 0.214 28.71);
+	--destructive-600: oklch(0.531 0.218 29.23);
+	--destructive-700: oklch(0.449 0.184 29.23);
+	--destructive-800: oklch(0.364 0.149 29.23);
+	--destructive-900: oklch(0.275 0.113 29.23);
+	--destructive-950: oklch(0.202 0.083 29.23);
+
+	/* Badge palettes: the steps the badge tones use (palettes/<color>/<step>). Blue, green, purple and red are
+	   Tailwind's; sky is archielabs.ds's own palettes/sky (it existed before the badges). */
+	--blue-50: oklch(0.970 0.014 254.60); /* #eff6ff */
+	--blue-300: oklch(0.809 0.096 251.81); /* #93c5fd */
+	--blue-700: oklch(0.488 0.217 264.38); /* #1d4ed8 */
+	--blue-950: oklch(0.282 0.087 267.94); /* #172554 */
+
+	/* green: the Green badge, and a resolved alert's bar (`badge-green-muted`, `-hover`). */
+	--green-50: oklch(0.982 0.018 155.83); /* #f0fdf4 */
+	--green-100: oklch(0.962 0.044 156.743); /* #dcfce7 */
+	--green-200: oklch(0.925 0.084 155.995); /* #bbf7d0 */
+	--green-300: oklch(0.871 0.136 154.45); /* #86efac */
+	--green-700: oklch(0.527 0.137 150.07); /* #15803d */
+	--green-900: oklch(0.393 0.095 152.535); /* #14532d */
+	--green-950: oklch(0.266 0.063 152.93); /* #052e16 */
+
+	/* sky: the Sky badge and the Inbox's unread dot. */
+	--sky-50: oklch(0.963 0.020 238.66); /* #e7f5ff */
+	--sky-100: oklch(0.910 0.048 236.88); /* #c4e7fe */
+	--sky-200: oklch(0.832 0.093 238.38); /* #8dd1fe */
+	--sky-300: oklch(0.758 0.135 241.66); /* #57bafe */
+	--sky-400: oklch(0.709 0.162 244.52); /* #2ca9fe */
+	--sky-500: oklch(0.680 0.176 247.21); /* #0f9efe */
+	--sky-600: oklch(0.577 0.148 246.88); /* #0a7ecb */
+	--sky-700: oklch(0.483 0.124 247.22); /* #0862a0 */
+	--sky-800: oklch(0.389 0.097 246.16); /* #064875 */
+	--sky-900: oklch(0.299 0.072 245.52); /* #04304f */
+	--sky-950: oklch(0.227 0.053 244.57); /* #021e33 */
+
+	/* purple: the Purple badge's fill and label. */
+	--purple-50: oklch(0.954 0.029 308.13); /* #f5ebff */
+	--purple-300: oklch(0.827 0.108 306.38); /* #d8b4fe */
+	--purple-700: oklch(0.496 0.237 301.92); /* #7e22ce */
+	--purple-950: oklch(0.291 0.143 302.72); /* #3b0764 */
+
+	/* red: the Red badge's fill and label. */
+	--red-50: oklch(0.946 0.025 17.61); /* #fee7e7 */
+	--red-300: oklch(0.808 0.103 19.57); /* #fca5a5 */
+	--red-700: oklch(0.505 0.190 27.52); /* #b91c1c */
+	--red-950: oklch(0.258 0.089 26.04); /* #450a0a */
+
+	/* Tailwind's pink, added in intercept.ds Nov 23, 2026 for the Pink badge tone (not in archielabs.ds). */
+	--pink-50: oklch(0.971 0.014 343.20); /* #fdf2f8 */
+	--pink-300: oklch(0.823 0.110 346.02); /* #f9a8d4 */
+	--pink-700: oklch(0.525 0.199 3.96); /* #be185d */
+	--pink-950: oklch(0.284 0.105 3.91); /* #500724 */
+
+	/* denim: the brand tone's steps, Intercept's blue. */
+	--denim-50: oklch(0.972 0.012 259.82); /* #f1f6fe */
+	--denim-100: oklch(0.941 0.025 263.33); /* #e3ecfd */
+	--denim-200: oklch(0.872 0.055 261.22); /* #c1d6fa */
+	--denim-300: oklch(0.777 0.101 261.10); /* #92b7f7 */
+	--denim-400: oklch(0.655 0.162 260.55); /* #548ef2 */
+	--denim-500: oklch(0.534 0.218 261.15); /* #1160e8 */
+	--denim-600: oklch(0.477 0.192 261.11); /* #0f52c6 */
+	--denim-700: oklch(0.415 0.165 261.11); /* #0c43a3 */
+	--denim-800: oklch(0.353 0.135 260.97); /* #0a3580 */
+	--denim-900: oklch(0.290 0.107 260.80); /* #07275f */
+	--denim-950: oklch(0.217 0.071 259.52); /* #04183a */
+
+	/* amber: the warning tone's pale and dark steps, and the away presence dot. */
+	--amber-50: oklch(0.970 0.020 70.00); /* #fef3e7 */
+	--amber-100: oklch(0.925 0.049 68.14); /* #fde1c4 */
+	--amber-200: oklch(0.867 0.095 71.13); /* #fbc98d */
+	--amber-300: oklch(0.810 0.135 69.16); /* #f9b057 */
+	--amber-400: oklch(0.773 0.152 64.32); /* #f79e3b */
+	--amber-500: oklch(0.746 0.165 60.62); /* #f69021 */
+	--amber-600: oklch(0.674 0.156 58.67); /* #db7a10 */
+	--amber-700: oklch(0.572 0.136 56.71); /* #b25f0a */
+	--amber-800: oklch(0.476 0.112 56.90); /* #8a4908 */
+	--amber-900: oklch(0.373 0.085 58.17); /* #613305 */
+	--amber-950: oklch(0.277 0.060 61.01); /* #3d2003 */
+
+	/* flamingo: the Amber badge's fill and label, and `decorative-1`. */
+	--flamingo-50: oklch(0.976 0.015 61.35); /* #fff5ed */
+	--flamingo-100: oklch(0.943 0.036 59.21); /* #ffe7d5 */
+	--flamingo-200: oklch(0.884 0.073 55.80); /* #ffcdab */
+	--flamingo-300: oklch(0.812 0.119 51.63); /* #ffab78 */
+	--flamingo-400: oklch(0.740 0.159 46.77); /* #fa874a */
+	--flamingo-500: oklch(0.674 0.188 42.32); /* #f16521 */
+	--flamingo-600: oklch(0.600 0.184 39.09); /* #d64c12 */
+	--flamingo-700: oklch(0.513 0.165 36.15); /* #b13711 */
+	--flamingo-800: oklch(0.440 0.134 35.32); /* #8d2e15 */
+	--flamingo-900: oklch(0.384 0.109 35.36); /* #722815 */
+	--flamingo-950: oklch(0.252 0.073 33.31); /* #3e1108 */
+
+	/* Each palette's base color (palettes/<color>/<color>), an alias of one of its steps. */
+	--sky: var(--sky-500);
+	--amber: var(--amber-500);
+	--catalina: var(--catalina-800);
+	--elf: var(--elf-600);
+	--corn: var(--corn-400);
+	--flamingo: var(--flamingo-500);
+	--denim: var(--denim-500);
+
+	/* Radius scale (primitives radius/*). The semantic radii in `@theme inline` hold the same values. */
+	--radius-none: 0;
+	--radius-0_5: 0.125rem;
+	--radius-1: 0.25rem;
+	--radius-1_5: 0.375rem;
+	--radius-2: 0.5rem;
+	--radius-2_5: 0.625rem;
+	--radius-3: 0.75rem;
+	--radius-3_5: 0.875rem;
+	--radius-4: 1rem;
+	--radius-5: 1.25rem;
+	--radius-6: 1.5rem;
+	--radius-7: 1.75rem;
+	--radius-8: 2rem;
+	--radius-full: 999px;
+
+	/* spacing/0_5 … 60 are Tailwind's own scale (`--spacing` × n, 4px steps), so they aren't redefined. spacing/full is
+	   declared here, outside `@theme`: as a theme key it would turn `w-full` and `h-full` into 999px. */
+	--spacing-full: 999px;
+
+	/* The gap between paragraphs at each text size (paragraph-gap/*). */
+	--paragraph-gap-xxs: 0.6875rem;
+	--paragraph-gap-xs: 0.75rem;
+	--paragraph-gap-sm: 0.875rem;
+	--paragraph-gap-base: 1rem;
+	--paragraph-gap-lg: 1.125rem;
+	--paragraph-gap-xl: 1.25rem;
+	--paragraph-gap-2xl: 1.5rem;
+	--paragraph-gap-3xl: 1.875rem;
+	--paragraph-gap-4xl: 2.25rem;
+	--paragraph-gap-5xl: 1.5rem;
+	--paragraph-gap-6xl: 4rem;
+	--paragraph-gap-7xl: 5rem;
+
+	/* The design frame's size (breakpoint/width, /height): the 2.5xl frame the layouts are drawn at. Outside `@theme`,
+	   so it adds no breakpoint. */
+	--frame-width: 1728px;
+	--frame-height: 1117px;
+
+	/* intercept.ds `components` collection: a ConversationRow's padding and radius. */
+	--conversation-row-padding-x: 1rem;
+	--conversation-row-padding-y: 0.875rem;
+	--conversation-row-content-padding-x: 0.125rem;
+	--conversation-row-radius: 0;
+}
+
+/* ---------- Stacking order (Nov 10, 2026) ----------
+   What the user is interacting with comes first: the floating layers they open (Popover, DropdownMenu, Select's list,
+   Tooltip) sit above the toasts, and the toasts above modal layers (Dialog, Sheet: z-50). An incoming call is the
+   exception: while one rings, the toasts go above everything (`--z-call`). Use as `z-(--z-floating)`. See DESIGN.md →
+   "Stacking order". */
+:root {
+	--z-toast: 60;
+	--z-floating: 70;
+	--z-call: 80;
+}
+
+/* ---------- Semantic: intercept mode ----------
+   Declared on `.dark` too, so aliases such as `--primary: var(--brand)`
+   re-resolve wherever `.dark` is applied, including on a wrapper below <html>.
+   See DESIGN.md → "Semantic tokens are declared on `:root, .dark`". */
+:root,
+.dark {
+	/* shadcn roles: the names shadcn's components expect. A `-foreground` token is the text or icon that goes on the
+	   fill of the same name. */
+	/* The page, and the default text on it. */
+	--background: var(--white);
+	--foreground: var(--gray-700);
+	/* A raised surface on the page: a card, a panel. */
+	--card: var(--white);
+	--card-foreground: var(--foreground);
+	/* A surface that floats over the page: Popover, DropdownMenu, Select's list, a toast. */
+	--popover: var(--white);
+	--popover-foreground: var(--foreground);
+	/* The brand fill: Button `brand`, Badge and Counter `default`. An alias of `brand`. */
+	--primary: var(--brand);
+	--primary-foreground: var(--brand-foreground);
+	/* shadcn's secondary: the brand's pale fill with brand text. UCL's `secondary` variants (Button, Badge) use
+	   `neutral-subtle` and `neutral-muted` instead, so no component uses it. */
+	--secondary: var(--brand-subtle);
+	--secondary-foreground: var(--brand);
+	/* A quiet gray fill: an avatar's fallback, a bar on hover, a placeholder block. */
+	--muted: var(--gray-100);
+	/* Secondary text: details, captions, times, units. */
+	--muted-foreground: var(--gray-500);
+	/* The hover and keyboard-highlight fill of rows, menu items and ghost buttons (states/hover): foreground at 6%, an
+	   overlay that darkens whatever surface it's on. */
+	--accent: color-mix(in oklab, var(--foreground) 6%, transparent);
+	--accent-foreground: var(--foreground);
+	/* Errors and destructive actions: Button `destructive`'s fill, error text, an invalid input's border. Its paler and
+	   darker steps are with the tones below. */
+	--destructive: var(--destructive-500);
+	--destructive-foreground: var(--brand-foreground);
+	/* The default 1px line: dividers, a card's or a table's rules. */
+	--border: var(--gray-200);
+	/* A form control's resting border: Input, Textarea, Select's trigger. */
+	--input: var(--gray-200);
+	/* The focus ring: around a focused button, and the border of a focused input. */
+	--ring: var(--catalina-800);
+
+	/* Surfaces, text and lines beyond shadcn's set. On surfaces and borders the steps run `subtle`, `muted`, `defined`,
+	   `prominent`, from the faintest to the one that stands out most. */
+	/* Text on a `foreground` fill (a dark bubble in light mode), e.g. SidebarTooltip's label. */
+	--on-foreground: var(--white);
+	/* The faintest text: placeholders and disabled labels. Under 4.5:1 on the page, so never for text that has to be
+	   read. */
+	--foreground-subtle: var(--gray-400);
+	/* A step off the page: a list's or a panel's own background, a table's flat header and total row. */
+	--background-subtle: var(--gray-50);
+	/* Half a step off the page, lighter than `background-subtle`: GridSection's band across a data grid.
+	   colors/background/soft: #f9fafa, a raw value in intercept.ds (no primitive). */
+	--background-soft: oklch(0.984 0.001 197.14);
+	/* A pale gray shape that has to show on `background`, e.g. AvatarBadge's offline dot. */
+	--background-defined: var(--gray-200);
+	/* The same three steps for a surface inside a card. No component uses them yet. */
+	--card-subtle: var(--gray-50);
+	--card-muted: var(--gray-100);
+	--card-defined: var(--gray-200);
+	/* The faintest line, fainter than `border-muted`. No component uses it yet. */
+	--border-subtle: var(--gray-50);
+	/* A lighter line than `border`: between rows or sections inside a card. */
+	--border-muted: var(--gray-100);
+	/* A card's resting edge (`colors/border/defined`): a step darker than `--border` in light mode, the same in dark. */
+	--border-defined: var(--gray-300);
+	/* A border that has to stand out (`colors/border/prominent`), e.g. an outline Button's on hover. */
+	--border-prominent: var(--gray-400);
+	/* A modal's surface (colors/modal). Dialog and Sheet use `background`, so no component uses it yet. */
+	--modal: var(--white);
+	/* A disabled control's border: Input, Textarea, Select's trigger, an outline Button. */
+	--input-disabled: var(--gray-100);
+	/* An input's border on hover, lighter than its focused `ring`. */
+	--input-ring: var(--gray-400);
+	/* The 3px halo around a focused input, outside its `ring` border. */
+	--ring-outside: var(--catalina-200);
+
+	/* Icon colors. `icon` is the default; `icon-muted` a secondary icon; `icon-subtle` the faintest, e.g. a bare icon
+	   button at rest, which turns `icon` on hover. `icon-brand` (an icon in the brand color) and `icon-on-brand` (an icon
+	   on a brand fill) have no component yet. */
+	--icon: var(--gray-700);
+	--icon-muted: var(--gray-500);
+	--icon-subtle: var(--gray-400);
+	--icon-brand: var(--brand);
+	--icon-on-brand: var(--white);
+
+	/* Tones: a color with a meaning, each in the same steps. The base (`brand`, `success`…) is the solid fill or the
+	   colored text or icon, and `-foreground` the label on that fill. `-subtle` and `-muted` are pale fills, muted a step
+	   darker. `-defined` is a border. `-prominent`, `-emphasis` and `-strong` are darker text, for the pale fills. Not
+	   every tone has every step. */
+
+	/* brand: Intercept's blue. The `primary` fill, Button `link`'s text and the unread mark. */
+	--brand: var(--denim-500);
+	--brand-foreground: var(--white);
+	--brand-subtle: var(--denim-50);
+	--brand-muted: var(--denim-100);
+	--brand-defined: var(--denim-300);
+	--brand-prominent: var(--denim-700);
+	--brand-strong: var(--denim-800);
+
+	/* tone-accent: teal. What Intercept's AI wrote (AiClinicalSummaryBanner's surface and border), and an accent that
+	   isn't a status, e.g. the Timeline's lab result marker. */
+	--tone-accent: var(--elf-600);
+	--tone-accent-foreground: var(--white);
+	--tone-accent-subtle: var(--elf-50);
+	--tone-accent-muted: var(--elf-100);
+	--tone-accent-defined: var(--elf-400);
+	--tone-accent-prominent: var(--elf-800);
+	--tone-accent-strong: var(--elf-900);
+
+	/* emphasis: yellow, for a highlight. No component uses it yet. */
+	--emphasis: var(--corn-400);
+	--emphasis-foreground: var(--foreground);
+	--emphasis-subtle: var(--corn-50);
+	--emphasis-muted: var(--corn-100);
+	--emphasis-defined: var(--corn-300);
+	--emphasis-prominent: var(--corn-800);
+	--emphasis-strong: var(--corn-900);
+
+	/* neutral: dark gray. The default Button's fill, Badge `neutral`, a checked Checkbox; `neutral-subtle` and
+	   `neutral-muted` are the `secondary` Button's and Badge's fills and a sent chat bubble. */
+	--neutral: var(--gray-700);
+	--neutral-foreground: var(--white);
+	--neutral-subtle: var(--gray-50);
+	--neutral-muted: var(--gray-100);
+	--neutral-defined: var(--gray-400);
+	--neutral-prominent: var(--gray-600);
+	--neutral-strong: var(--gray-800);
+	/* The Solid · Neutral button's hover: palettes/gray/950 in intercept.ds (Dec 3, 2026), darker than the fill. */
+	--neutral-hover: var(--gray-950);
+
+	/* info: blue, for information that isn't an alert, e.g. the Timeline's "since you last looked" shading and its
+	   line. A low limit on a chart is `severity-low`, not this. */
+	--info: var(--info-500);
+	--info-subtle: var(--info-50);
+	--info-muted: var(--info-100);
+	--info-emphasis: var(--info-700);
+	--info-strong: var(--info-900);
+
+	/* success: green, for done, resolved, back in range and online. */
+	--success: var(--success-600);
+	--success-subtle: var(--success-50);
+	--success-muted: var(--success-100);
+	--success-emphasis: var(--success-800);
+	--success-strong: var(--success-900);
+	/* Small text in success's color, AA (4.5:1) on the light fills, as the severities' `-prominent` steps (Nov 30, 2026:
+	   LabTile's change line back in range). `success` itself is about 3:1 there. Code only, not in Figma yet. */
+	--success-prominent: oklch(0.5 0.13 149); /* #187736 */
+
+	/* warning: orange, for caution. Its base is also the Medium severity (`severity-medium`). */
+	--warning: var(--warning-500);
+	--warning-subtle: var(--amber-50);
+	--warning-muted: var(--amber-100);
+	--warning-defined: var(--amber-500);
+	--warning-emphasis: var(--amber-800);
+	--warning-strong: var(--amber-900);
+
+	/* destructive's steps (its base is with the shadcn roles above): an invalid input's fill, Button
+	   `destructive-secondary` on `destructive-subtle`. */
+	--destructive-subtle: var(--destructive-50);
+	--destructive-muted: var(--destructive-100);
+	--destructive-emphasis: var(--destructive-700);
+	--destructive-strong: var(--destructive-800);
+
+	/* tone/danger/*: the destructive tone under another name in intercept.ds, so each step follows destructive's. Use
+	   `destructive`; no component uses these. */
+	--danger: var(--destructive);
+	--danger-subtle: var(--destructive-subtle);
+	--danger-muted: var(--destructive-muted);
+	--danger-emphasis: var(--destructive-emphasis);
+	--danger-strong: var(--destructive-strong);
+
+	/* Decorative and gradient colors, the AI mark's fill and code-block syntax colors. Raw in intercept.ds and the same
+	   in both modes. */
+	--decorative-1: var(--flamingo-500);
+	--linear-1a: oklch(0.259 0.111 291.13); /* #271254 */
+	--linear-1b: oklch(0.278 0.127 261.82); /* #002065 */
+	--ai-icon: var(--white);
+	--code-green: oklch(0.822 0.098 178.18); /* #78dac5 */
+	--code-blue: oklch(0.784 0.099 254.02); /* #8cbcf7 */
+	--code-pink: oklch(0.765 0.160 325.85); /* #e68ce9 */
+	--code-yellow: oklch(0.847 0.110 86.03); /* #edc875 */
+	--code-white: oklch(0.967 0.003 264.54); /* #f3f4f6 */
+	--code-gray: oklch(0.725 0 0); /* #a6a6a6 */
+
+	/* Bedside camera: a consult's video tile, dark in both modes (intercept.ds camera/*, same values in both). */
+	--camera-background: var(--gray-900);
+	--camera-chip: color-mix(in oklab, var(--gray-950) 70%, transparent);
+	--camera-foreground: var(--gray-50);
+	--camera-muted: var(--gray-300);
+	--camera-live: var(--destructive-400);
+
+	/* States (intercept.ds states/*). `link`: a text link. `active`: the Sidebar's current item. `disabled`: a disabled
+	   solid Button's fill. `highlight`, `active-alt`, `veil` and `veil-soft` (black at 2% and 8%) have no component yet.
+	   Hover is `accent`, with the shadcn roles above. */
+	--link: var(--catalina-500);
+	--active: var(--gray-50);
+	--active-alt: var(--gray-50);
+	--highlight: oklch(0.929 0.034 271.04 / 15%); /* catalina-100 at 15% */
+	--disabled: var(--gray-50);
+	--veil: oklch(0 0 0 / 2%);
+	--veil-soft: oklch(0 0 0 / 8%);
+
+	/* Charts: series identity only. No red, orange or green, which are kept
+	   for clinical status (DESIGN.md "Chart colors"). */
+	--chart-1: var(--catalina-500);
+	--chart-2: var(--elf-500);
+	--chart-3: oklch(0.45 0.17 325); /* plum */
+	--chart-4: oklch(0.66 0.17 290); /* violet */
+	--chart-5: var(--corn-600);
+
+	/* Sidebar (intercept.ds sidebar/*): its surface, a row's label and icon (and both on the current row), a row's
+	   hover fill and the current row's fill. The Sidebar itself uses `sidebar-hover` for hover and `active` for the
+	   current row. */
+	--sidebar: var(--background);
+	--sidebar-foreground: var(--foreground);
+	--sidebar-foreground-active: var(--foreground);
+	--sidebar-icon: var(--icon-muted);
+	--sidebar-icon-active: var(--icon);
+	--sidebar-hover: var(--white);
+	--sidebar-active: oklch(0.961 0.018 269.09 / 20%); /* catalina-50 at 20% */
+
+	/* The black each shadow is made of, from light to heavy. The `shadow-*` tokens in `@theme inline` are built from
+	   them, so a shadow follows the mode. */
+	--shadow-color-sm: oklch(0 0 0 / 5%);
+	--shadow-color-md: oklch(0 0 0 / 10%);
+	--shadow-color-lg: oklch(0 0 0 / 25%);
+	/* The scrim behind a modal surface, e.g. a Sheet or Dialog (intercept.ds `components/overlay`, #0b1222 at 40%). */
+	--overlay: oklch(0.185 0.035 265.25 / 40%);
+
+	/* Badge's category tones (Badge `variant="blue"` … `"amber"`), each a pale fill and the label on it
+	   (badge/<tone>/background, /foreground): 50 fill, 700 label. For a category, not a status or a severity. */
+	--badge-blue: var(--blue-50);
+	--badge-blue-foreground: var(--blue-700);
+	--badge-green: var(--green-50);
+	--badge-green-foreground: var(--green-700);
+	/* A step darker than the green fill, e.g. a resolved alert's header in the alert modal (Nov 10, 2026). */
+	--badge-green-muted: var(--green-100);
+	/* A Resolved alert bar's hover when it opens the alert, in place of the gray overlay (Dec 1, 2026). */
+	--badge-green-hover: var(--green-200);
+	--badge-sky: var(--sky-50);
+	--badge-sky-foreground: var(--sky-700);
+	--badge-purple: var(--purple-50);
+	--badge-purple-foreground: var(--purple-700);
+	--badge-red: var(--red-50);
+	--badge-red-foreground: var(--red-700);
+	--badge-pink: var(--pink-50);
+	--badge-pink-foreground: var(--pink-700);
+	/* Yellow and Amber use a 100 fill, as Figma binds them. */
+	--badge-yellow: var(--corn-100);
+	--badge-yellow-foreground: var(--corn-800);
+	--badge-amber: var(--flamingo-100);
+	--badge-amber-foreground: var(--flamingo-700);
+
+	/* An Inbox row's unread dot (intercept.ds components › inbox-unread, palettes/sky/500). One mode in Figma, so the
+	   same in dark mode. */
+	--inbox-unread: var(--sky-500);
+	/* intercept.ds components › chat-bubble: white in its only mode, so the same in dark mode. ChatMessage's bubbles
+	   use `background` and `neutral-muted`, not this. */
+	--chat-bubble: var(--white);
+
+	/* Avatar initials fills (intercept.ds avatar i1–i10). Raw values in Figma, no variables yet; white initials on each.
+	   Same in both modes. Figma's hue and chroma; 1, 3, 8, 9 and 10 are darker than Figma's, so look-alikes differ in
+	   lightness too (DESIGN.md "Avatar" → Colors). */
+	--avatar-1: oklch(0.4 0.146 262.28);
+	--avatar-2: oklch(0.691 0.146 157.47);
+	--avatar-3: oklch(0.44 0.208 319.6);
+	--avatar-4: oklch(0.737 0.153 104.9);
+	--avatar-5: oklch(0.587 0.124 48.59);
+	--avatar-6: oklch(0.643 0.12 223.24);
+	--avatar-7: oklch(0.663 0.207 333.08);
+	--avatar-8: oklch(0.54 0.178 141.06);
+	--avatar-9: oklch(0.47 0.191 25.81);
+	--avatar-10: oklch(0.56 0.153 248.48);
+	/* The ring around AppHeader's Online dot. Raw value in Figma, no variable yet. */
+	--success-glow: oklch(0.886 0.215 149.32);
+	/* The Online dot's halo (Oct 31, 2026, user's call): in light mode a lighter, more saturated green than `success`
+	   (#0ed860), so the glow reads on the pale badge; in dark mode the glow's own green. */
+	--success-halo: oklch(0.77 0.215 149);
+	/* A person away (presence): the avatar's dot. intercept.ds binds palettes/amber/600 (Dec 3, 2026). */
+	--presence-away: var(--amber-600);
+
+	/* Alert severity (PatientCardAlert): intercept.ds `alerts-patient/*`, raw values. Critical and Low hold the same
+	   value in both modes; High is #f96324 here and #ff530b in `.dark` (Dec 1, 2026 sync; DESIGN.md "Figma → theme.css
+	   token map"). Medium follows `warning`. */
+	--severity-critical: oklch(0.598 0.245 29.23); /* #ef0000 */
+	--severity-high: oklch(0.684 0.197 40.22); /* #f96324 */
+	--severity-medium: var(--warning);
+	--severity-low: oklch(0.652 0.135 233.13); /* #029cd4 */
+	/* alerts-patient/resolved, /message, /on-message: aliases of tones in both modes. */
+	--severity-resolved: var(--success);
+	--severity-message: var(--neutral-muted);
+	--severity-on-message: var(--neutral-prominent);
+	--severity-foreground: var(--white);
+	/* Each severity's tone steps (intercept.ds `alerts-patient/<severity>-<step>`, Oct 31, 2026), named like
+	   archielabs.ds's tone scale: `subtle` and `muted` fills, a `defined` border, `prominent` and `strong` text. Raw
+	   values in Figma too, built from each base color's hue; `prominent` on `muted` is at least 4.5:1 in both modes. */
+	--severity-critical-subtle: oklch(0.97 0.014 29.23); /* #fef2f0 */
+	--severity-critical-muted: oklch(0.925 0.038 29.23); /* #ffddd8 */
+	--severity-critical-defined: oklch(0.82 0.101 29.23); /* #ffab9e */
+	--severity-critical-prominent: oklch(0.5 0.196 29.23); /* #b9130c */
+	--severity-critical-strong: oklch(0.42 0.159 29.23); /* #90140d */
+	--severity-high-subtle: oklch(0.97 0.015 37.74); /* #fff2ee */
+	--severity-high-muted: oklch(0.925 0.038 37.74); /* #feded4 */
+	--severity-high-defined: oklch(0.82 0.103 37.74); /* #ffad94 */
+	--severity-high-prominent: oklch(0.5 0.164 37.74); /* #ac3401 */
+	--severity-high-strong: oklch(0.42 0.138 37.74); /* #882700 */
+	--severity-medium-subtle: oklch(0.97 0.017 53.13); /* #fff2eb */
+	--severity-medium-muted: oklch(0.925 0.044 53.13); /* #ffdfcc */
+	--severity-medium-defined: oklch(0.82 0.098 53.13); /* #f7b388 */
+	--severity-medium-prominent: oklch(0.5 0.126 53.13); /* #994b02 */
+	--severity-medium-strong: oklch(0.42 0.106 53.13); /* #783901 */
+	--severity-low-subtle: oklch(0.97 0.014 233.13); /* #ecf7fd */
+	--severity-low-muted: oklch(0.925 0.034 233.13); /* #d1ebfa */
+	--severity-low-defined: oklch(0.82 0.074 233.13); /* #94cded */
+	--severity-low-prominent: oklch(0.5 0.103 233.13); /* #026c94 */
+	--severity-low-strong: oklch(0.42 0.087 233.13); /* #005475 */
+
+	/* Bedside monitor screen (PatientMonitoringCard). Light in intercept mode, a dark screen in intercept-dark. Parameter
+	   colors avoid the alert hues (red, orange, amber, blue) so a colored number never reads as an alarm (PRD Monitoring
+	   MON-073). In this mode they're dark enough to read at 4.5:1 on white. ⚠️ Draft palette, pending MON-OD-10; no Figma
+	   variables yet. */
+	/* No fill in light mode: the monitor sits on the card, alert tint included (Oct 28, 2026). */
+	--monitor: transparent;
+	--monitor-grid: oklch(0 0 0 / 8%);
+	--monitor-foreground: var(--graphite-600);
+	--monitor-ecg: oklch(0.48 0.15 145); /* ECG / HR: green */
+	--monitor-spo2: oklch(0.48 0.09 190); /* SpO₂ pleth: teal */
+	--monitor-abp: oklch(0.48 0.18 305); /* arterial pressure: violet */
+	--monitor-resp: oklch(0.45 0.03 100); /* respiration: warm grey */
+	/* The same parameter colors as text on the page's own surfaces (Monitoring's List view). */
+	--monitor-ecg-ink: var(--monitor-ecg);
+	--monitor-spo2-ink: var(--monitor-spo2);
+	--monitor-abp-ink: var(--monitor-abp);
+	--monitor-resp-ink: var(--monitor-resp);
+
+	/* Bedside monitor alarm colors, by the device's alarm priority (IEC 60601-1-8), for a vital in alarm: GE CARESCAPE's
+	   visual alarm indicators (Central Station manual 2048001-001E, "Visual alarm indicator characteristics"): red
+	   (255, 50, 50) with white text, yellow (255, 255, 0) with black text, cyan with black text. Cyan is #00e7ff, brighter
+	   than GE's (30, 165, 255) for contrast (13.9:1 with black, was 7.9:1). The same in both modes, as on the device. Not
+	   the platform's alert severities (`severity-*`). */
+	--device-alarm-high: oklch(0.648 0.238 27);
+	--device-alarm-high-foreground: oklch(1 0 0);
+	--device-alarm-medium: oklch(0.968 0.211 109.8);
+	--device-alarm-medium-foreground: oklch(0 0 0);
+	--device-alarm-low: oklch(0.849 0.146 208.1);
+	--device-alarm-low-foreground: oklch(0 0 0);
+}
+
+/* ---------- Semantic: intercept-dark mode ----------
+   Only tokens whose value differs from intercept. A token that is var(--x) in
+   both modes needs no override: it follows --x. */
+.dark {
+	--success-halo: var(--success-glow);
+	--background: var(--graphite-950);
+	--foreground: var(--graphite-100);
+	--muted-foreground: var(--graphite-400);
+	--foreground-subtle: var(--graphite-500);
+	--card: var(--graphite-900);
+	--popover: var(--graphite-800);
+	--muted: var(--graphite-800);
+	--accent: var(--graphite-800);
+	--destructive: var(--destructive-300);
+	--border: var(--graphite-700);
+	--input: var(--graphite-500);
+	--input-ring: var(--graphite-400);
+	--ring: var(--catalina-300);
+
+	--on-foreground: var(--graphite-950);
+	--background-subtle: var(--graphite-900);
+	--background-soft: var(--gray-900); /* colors/background/soft → palettes/gray/900 */
+	--background-defined: var(--graphite-700);
+	--card-subtle: var(--graphite-900);
+	--card-muted: var(--graphite-800);
+	--card-defined: var(--graphite-700);
+	--border-subtle: var(--graphite-900);
+	--border-muted: var(--graphite-800);
+	--border-defined: var(--graphite-600);
+	--border-prominent: var(--graphite-600);
+	--modal: var(--graphite-900);
+	--input-disabled: var(--graphite-800);
+	--ring-outside: var(--catalina-900);
+
+	--icon: var(--graphite-300);
+	--icon-muted: var(--graphite-400);
+	--icon-subtle: var(--graphite-500);
+	--icon-on-brand: var(--graphite-950);
+
+	--brand: var(--denim-400);
+	/* tone/brand/on-brand → tone/neutral/on-neutral (gray-950) in intercept-dark since Nov 5, 2026: dark text on the
+	   light brand and destructive fills. */
+	--brand-foreground: var(--graphite-950);
+	--brand-subtle: var(--denim-900);
+	--brand-muted: var(--denim-800);
+	--brand-defined: var(--denim-600);
+	--brand-prominent: var(--denim-600);
+	--brand-strong: var(--denim-600);
+	--tone-accent: var(--elf-400);
+	--tone-accent-foreground: var(--graphite-950);
+	--tone-accent-subtle: var(--elf-950);
+	--tone-accent-muted: var(--elf-900);
+	--tone-accent-defined: var(--elf-700);
+	--tone-accent-prominent: var(--elf-700);
+	--tone-accent-strong: var(--elf-700);
+	--emphasis-foreground: var(--graphite-950);
+	--emphasis-subtle: var(--corn-950);
+	--emphasis-muted: var(--corn-900);
+	--emphasis-defined: var(--corn-700);
+	--emphasis-prominent: var(--corn-700);
+	--emphasis-strong: var(--corn-700);
+	--neutral: var(--graphite-200);
+	--neutral-foreground: var(--graphite-950);
+	--neutral-subtle: var(--graphite-900);
+	--neutral-muted: var(--graphite-800);
+	--neutral-defined: var(--graphite-700);
+	--neutral-prominent: var(--graphite-700);
+	--neutral-strong: var(--graphite-700);
+	/* White, lighter than the light fill: Figma's gray-950 would hide the dark label on it (DESIGN.md). */
+	--neutral-hover: var(--white);
+	--info: var(--info-400);
+	--info-subtle: var(--info-950);
+	--info-muted: var(--info-900);
+	--info-emphasis: var(--info-900);
+	--info-strong: var(--info-900);
+	--success: var(--success-500);
+	--success-subtle: var(--success-950);
+	--success-muted: var(--success-900);
+	--success-emphasis: var(--success-900);
+	--success-strong: var(--success-900);
+	--success-prominent: oklch(0.82 0.12 149); /* #8bda99 */
+	--warning: var(--warning-400);
+	--warning-subtle: var(--warning-950);
+	--warning-muted: var(--warning-900);
+	--warning-defined: var(--warning-900);
+	--warning-emphasis: var(--warning-900);
+	--warning-strong: var(--warning-900);
+	--destructive-subtle: var(--destructive-950);
+	--destructive-muted: var(--destructive-900);
+	--destructive-emphasis: var(--destructive-900);
+	--destructive-strong: var(--destructive-900);
+
+	--link: var(--catalina-300);
+	--active: var(--graphite-800);
+	--active-alt: var(--graphite-800);
+	--highlight: oklch(0.651 0.166 268.78 / 15%); /* catalina-400 at 15% */
+	--disabled: var(--graphite-800);
+	--veil: oklch(1 0 0 / 2%);
+	--veil-soft: oklch(1 0 0 / 8%);
+
+	--chart-3: oklch(0.55 0.17 325); /* plum, lighter for 3:1 on the dark card */
+
+	--sidebar-hover: var(--accent);
+	--sidebar-active: oklch(0.651 0.166 268.78 / 20%); /* catalina-400 at 20% */
+
+	--shadow-color-sm: oklch(0 0 0 / 30%);
+	--shadow-color-md: oklch(0 0 0 / 60%);
+	--shadow-color-lg: oklch(0 0 0 / 80%);
+
+	/* intercept-dark keeps High's earlier, brighter orange (intercept.ds `alerts-patient/high`). */
+	--severity-high: oklch(0.674 0.218 37.74); /* #ff530b */
+
+	/* Dark fills, light text: the ladder flips, as the tone scales do. */
+	--severity-critical-subtle: oklch(0.23 0.061 29.23); /* #340f0b */
+	--severity-critical-muted: oklch(0.29 0.086 29.23); /* #4e1510 */
+	--severity-critical-defined: oklch(0.42 0.147 29.23); /* #8c1e15 */
+	--severity-critical-prominent: oklch(0.82 0.101 29.23); /* #ffab9e */
+	--severity-critical-strong: oklch(0.9 0.051 29.23); /* #fed2cb */
+	--severity-high-subtle: oklch(0.23 0.054 37.74); /* #321209 */
+	--severity-high-muted: oklch(0.29 0.076 37.74); /* #4a1b0c */
+	--severity-high-defined: oklch(0.42 0.131 37.74); /* #852a09 */
+	--severity-high-prominent: oklch(0.82 0.103 37.74); /* #ffad94 */
+	--severity-high-strong: oklch(0.9 0.053 37.74); /* #ffd3c5 */
+	--severity-medium-subtle: oklch(0.23 0.045 53.13); /* #2d1607 */
+	--severity-medium-muted: oklch(0.29 0.063 53.13); /* #432108 */
+	--severity-medium-defined: oklch(0.42 0.106 53.13); /* #783901 */
+	--severity-medium-prominent: oklch(0.82 0.098 53.13); /* #f7b388 */
+	--severity-medium-strong: oklch(0.9 0.054 53.13); /* #fcd5bd */
+	--severity-low-subtle: oklch(0.23 0.034 233.13); /* #0a202a */
+	--severity-low-muted: oklch(0.29 0.047 233.13); /* #0f2f3f */
+	--severity-low-defined: oklch(0.42 0.081 233.13); /* #0e5472 */
+	--severity-low-prominent: oklch(0.82 0.074 233.13); /* #94cded */
+	--severity-low-strong: oklch(0.9 0.041 233.13); /* #c4e3f5 */
+
+	--monitor: var(--background);
+	--monitor-grid: oklch(1 0 0 / 8%);
+	--monitor-foreground: var(--graphite-300);
+	--monitor-ecg: oklch(0.83 0.2 145);
+	--monitor-spo2: oklch(0.83 0.12 185);
+	--monitor-abp: oklch(0.75 0.15 305);
+	--monitor-resp: oklch(0.93 0.07 100);
+
+	/* Badge tones: 950 fill, 300 label. */
+	--badge-blue: var(--blue-950);
+	--badge-blue-foreground: var(--blue-300);
+	--badge-green: var(--green-950);
+	--badge-green-foreground: var(--green-300);
+	--badge-green-muted: var(--green-900);
+	--badge-green-hover: var(--green-900);
+	--badge-sky: var(--sky-950);
+	--badge-sky-foreground: var(--sky-300);
+	--badge-purple: var(--purple-950);
+	--badge-purple-foreground: var(--purple-300);
+	--badge-red: var(--red-950);
+	--badge-red-foreground: var(--red-300);
+	--badge-pink: var(--pink-950);
+	--badge-pink-foreground: var(--pink-300);
+	--badge-yellow: var(--corn-950);
+	--badge-yellow-foreground: var(--corn-300);
+	--badge-amber: var(--flamingo-950);
+	--badge-amber-foreground: var(--flamingo-300);
+}
+
+/* ---------- Color scheme ----------
+   Tells the browser which mode is on, so native parts (scrollbars, form controls, autofill) match it. */
+@layer base {
+	:root {
+		color-scheme: light;
+	}
+	.dark {
+		color-scheme: dark;
+	}
+}
+
+/* ---------- Global interaction affordance ----------
+   Tailwind v4's preflight sets `cursor: default` on <button> (v3 used
+   `pointer`). This restores the pointer cursor on every clickable element, once,
+   so new components get it for free; disabled controls get `not-allowed`.
+   Covers native controls plus the ARIA roles Radix/shadcn render (tabs, menu
+   items, options, checkboxes, radios, switches). Shipped to consumers, so the
+   apps' own buttons and links follow it too. Utilities in a component still
+   win (`@layer base`), e.g. `cursor-text` on a text-entry combobox.
+   See DESIGN.md "Every clickable element shows the pointer cursor". */
+@layer base {
+	button:not(:disabled):not([aria-disabled="true"]),
+	[role="button"]:not([aria-disabled="true"]),
+	a[href]:not([aria-disabled="true"]),
+	label[for],
+	summary,
+	select:not(:disabled),
+	input:is([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="reset"], [type="file"]):not(:disabled),
+	:is(
+			[role="checkbox"],
+			[role="radio"],
+			[role="switch"],
+			[role="tab"],
+			[role="option"],
+			[role="menuitem"],
+			[role="menuitemcheckbox"],
+			[role="menuitemradio"]
+		):not([aria-disabled="true"]):not([data-disabled]) {
+		cursor: pointer;
+	}
+
+	button:disabled,
+	button[aria-disabled="true"],
+	[role="button"][aria-disabled="true"],
+	a[href][aria-disabled="true"],
+	select:disabled,
+	input:is([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="reset"], [type="file"]):disabled {
+		cursor: not-allowed;
+	}
+}
+
+/* ---------- Text rendering ----------
+   Grayscale antialiasing on macOS (the platform default is heavier subpixel
+   smoothing), kerning at every size, no faux bold or italic when an app hasn't
+   loaded a weight, and no automatic text enlarging on iOS. Set on `html` so it
+   inherits everywhere, and shipped to consumers like the cursor rule above.
+   See DESIGN.md "Text rendering". */
+@layer base {
+	html {
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		font-kerning: normal;
+		font-synthesis: none;
+		-webkit-text-size-adjust: 100%;
+		text-size-adjust: 100%;
+	}
+}
+
+/* A thin, soft scrollbar for panels and lists inside the app: the thumb at half
+   of `foreground-subtle` on a clear track, so it reads lighter than the
+   platform's default and follows dark mode. Standard properties only
+   (`scrollbar-width`, `scrollbar-color`); browsers without them keep their own.
+   Shipped to consumers as a utility (`scrollbar-soft`). See DESIGN.md
+   "Soft scrollbars". */
+@utility scrollbar-soft {
+	scrollbar-width: thin;
+	scrollbar-color: color-mix(in oklch, var(--foreground-subtle) 50%, transparent) transparent;
+}
